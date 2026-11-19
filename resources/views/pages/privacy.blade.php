@@ -43,6 +43,9 @@
         <ul>
             <li>Halaman situs ini tidak memasang cookie pelacak.</li>
             <li>Saat Anda menekan tombol WhatsApp, kami hanya mencatat halaman dan paket yang diklik untuk statistik. Alamat IP, perangkat, dan nomor Anda tidak dicatat.</li>
+            @if ($site['vercel_analytics'])
+                <li>Kami menghitung jumlah kunjungan dengan Vercel Web Analytics, tanpa cookie dan tanpa mengenali Anda secara pribadi.</li>
+            @endif
             @if ($site['ga4_id'])
                 <li>Kami memakai Google Analytics untuk statistik kunjungan. Layanan ini memasang cookie di peramban Anda.</li>
             @endif

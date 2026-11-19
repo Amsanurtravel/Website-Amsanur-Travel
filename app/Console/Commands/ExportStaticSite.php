@@ -106,7 +106,8 @@ class ExportStaticSite extends Command
         $this->localRoot = rtrim((string) config('app.url'), '/');
 
         // Uploads (the mentor photo, article covers) get their address from the disk, not the request.
-        config(['app.url' => $root, 'app.debug' => false, 'filesystems.disks.public.url' => $root.'/storage']);
+        // The preview is served by Vercel, which also serves the Web Analytics script.
+        config(['app.url' => $root, 'app.debug' => false, 'filesystems.disks.public.url' => $root.'/storage', 'site.vercel_analytics' => true]);
         Storage::forgetDisk('public');
         URL::forceRootUrl($root);
         URL::forceScheme($scheme);

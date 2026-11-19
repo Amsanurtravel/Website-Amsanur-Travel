@@ -68,6 +68,20 @@ class StaticExportTest extends TestCase
         $this->assertFileDoesNotExist("{$this->folder}.partial");
     }
 
+    public function test_only_the_preview_loads_vercel_analytics(): void
+    {
+        $script = '<script defer src="/_vercel/insights/script.js"></script>';
+
+        // The live app (any other host) does not load a script only Vercel can serve.
+        $this->get('/')->assertDontSee($script, false);
+
+        $this->export()->assertSuccessful();
+
+        $this->assertStringContainsString($script, File::get("{$this->folder}/index.html"));
+        $this->assertStringContainsString($script, File::get("{$this->folder}/404.html"));
+        $this->assertStringContainsString('tanpa cookie', File::get("{$this->folder}/kebijakan-privasi.html"));
+    }
+
     public function test_uploaded_photos_are_copied_with_the_preview_address(): void
     {
         $photo = 'mentors/uji-ekspor-'.Str::lower(Str::random(6)).'.jpg';

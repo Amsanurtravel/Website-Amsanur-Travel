@@ -214,6 +214,10 @@ return [
     // Google Analytics 4 measurement ID (G-...). No analytics script while empty.
     'ga4_id' => env('SITE_GA4_ID'),
 
+    // Vercel Web Analytics (cookie-free). Only the static preview on Vercel can serve its script,
+    // so site:export turns this on by itself; leave it off on any other host.
+    'vercel_analytics' => (bool) env('SITE_VERCEL_ANALYTICS', false),
+
     // Address of the static copy for the client preview on Vercel (php artisan site:export).
     'preview_url' => env('SITE_PREVIEW_URL', 'https://websiteamsanurtravel.vercel.app'),
 

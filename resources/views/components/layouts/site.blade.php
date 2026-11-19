@@ -71,6 +71,10 @@
             <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga4 }}"></script>
             <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',@json($ga4));</script>
         @endif
+
+        @if (config('site.vercel_analytics'))
+            <script defer src="/_vercel/insights/script.js"></script>
+        @endif
     </head>
     <body id="atas" class="flex min-h-screen flex-col bg-white text-base text-slate-800 antialiased">
         <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-brand-dark focus:shadow">Lewati ke konten</a>
