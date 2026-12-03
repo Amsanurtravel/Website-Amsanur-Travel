@@ -39,7 +39,7 @@ Vercel menayangkan versi baru otomatis setelah `git push`.
 
 ## Situs live (amsanurtravel.com)
 
-Situs live adalah salinan statis di Hostinger. Hostinger menarik branch `hostinger` lewat menu GIT (Auto Deployment aktif), jadi menerbitkan perubahan cukup satu perintah:
+Situs live adalah salinan statis di Hostinger. Hostinger menarik branch `hostinger` otomatis lewat fitur Deploy yang terhubung ke GitHub (bukan menu Tingkat lanjut > GIT), jadi menerbitkan perubahan cukup satu perintah:
 
 ```bash
 php artisan site:publish

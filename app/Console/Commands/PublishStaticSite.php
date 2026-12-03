@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Process;
 /**
  * Publishes the live site: builds the styles, exports the static copy for
  * amsanurtravel.com and pushes it to the "hostinger" branch. Hostinger's Git
- * deployment (hPanel > GIT, with auto deployment) pulls that branch into
+ * Deploy feature (connected to GitHub, not the older Advanced > GIT menu) pulls that branch into
  * public_html, so a publish shows up on the site within seconds.
  *
  * The branch holds only the finished files, never the Laravel source: with a
@@ -147,7 +147,7 @@ class PublishStaticSite extends Command
             return self::FAILURE;
         }
 
-        $this->info("Terkirim ke branch {$branch}. Hostinger menariknya otomatis bila Auto Deployment aktif.");
+        $this->info("Terkirim ke branch {$branch}. Hostinger menariknya otomatis dalam beberapa detik.");
 
         return self::SUCCESS;
     }
