@@ -63,6 +63,7 @@ class StaticExportTest extends TestCase
         $this->assertSame(0, WhatsappClick::count());
 
         $this->assertStringContainsString('Disallow: /', File::get("{$this->folder}/robots.txt"));
+        $this->assertStringContainsString('https://pratinjau.test/legalitas', File::get("{$this->folder}/llms.txt"));
         $this->assertStringContainsString('<loc>https://pratinjau.test/legalitas</loc>', File::get("{$this->folder}/sitemap.xml"));
         $this->assertStringContainsString('Halaman tidak ditemukan', File::get("{$this->folder}/404.html"));
         $this->assertFileDoesNotExist("{$this->folder}.partial");

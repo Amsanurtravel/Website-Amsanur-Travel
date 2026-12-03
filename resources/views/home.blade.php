@@ -139,6 +139,21 @@
         </div>
     </section>
 
+    {{-- The physical head office, on the map: visitors can come and check. --}}
+    @if (config('site.office.maps_embed_url'))
+        <section class="mx-auto max-w-6xl px-4 pb-12 md:pb-16" aria-labelledby="kantor-kami">
+            <div class="grid gap-6 md:grid-cols-[2fr_3fr] md:items-center md:gap-10">
+                <div>
+                    <p class="text-sm font-semibold tracking-wide text-gold-dark uppercase">Kantor kami</p>
+                    <h2 id="kantor-kami" class="mt-1 font-serif text-3xl font-bold text-brand-dark">Datang langsung ke kantor pusat</h2>
+                    <p class="mt-3 leading-relaxed text-slate-700">{{ config('site.legal_name') }} berkantor di gedung milik sendiri di {{ config('site.office.address') }}. Silakan datang untuk konsultasi, pendaftaran, atau sekadar memastikan kami ada.</p>
+                    <x-office-hours class="mt-4 text-sm text-slate-700" />
+                </div>
+                <x-office-map />
+            </div>
+        </section>
+    @endif
+
     @if (config('site.gallery'))
         <section class="mx-auto max-w-6xl px-4 pb-12 md:pb-16" aria-labelledby="dokumentasi">
             <div class="flex flex-wrap items-end justify-between gap-4">

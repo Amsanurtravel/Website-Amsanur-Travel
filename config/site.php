@@ -162,7 +162,13 @@ return [
         // One line for the footer and pages, built from the parts above.
         'address' => $street ? implode(', ', array_filter([$street, $locality, trim($region.' '.$postalCode)])) : null,
         'phone' => env('SITE_OFFICE_PHONE', '(021) 3106932'),
-        'maps_url' => env('SITE_MAPS_URL'),
+        // The office's own Google Maps listing ("PT. Amsa Nur Indah Mandiri Travel Umroh Haji Khusus",
+        // Jl. Pramuka No.390A), found 3 December 2026. The map and directions open that listing.
+        'maps_place' => $mapsPlace = env('SITE_MAPS_PLACE', 'PT. Amsa Nur Indah Mandiri Travel Umroh Haji Khusus'),
+        'maps_url' => env('SITE_MAPS_URL', $mapsPlace ? 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($mapsPlace) : null),
+        'maps_embed_url' => $mapsPlace ? 'https://maps.google.com/maps?q='.rawurlencode($mapsPlace).'&hl=id&z=17&output=embed' : null,
+        // Coordinates of the same listing, for the structured data.
+        'geo' => ['latitude' => -6.1974126, 'longitude' => 106.855927],
         // 'opens'/'closes' (24h) feed the structured data; null on closed days.
         'hours' => [
             ['days' => 'Senin–Jumat', 'day_codes' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], 'opens' => '09:00', 'closes' => '17:00'],

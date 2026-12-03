@@ -34,6 +34,7 @@ class StructuredData
             'logo' => asset('images/amsa-nur-logo-512.png'),
             'image' => asset('images/og-amsa-nur.jpg'),
             'slogan' => $site['tagline'],
+            'description' => static::summary(),
             'areaServed' => 'ID',
             'identifier' => collect($site['permits'])->map(fn (array $permit) => [
                 '@type' => 'PropertyValue',
@@ -64,6 +65,21 @@ class StructuredData
             ]);
         }
 
+        if ($office['geo'] ?? null) {
+            $data['geo'] = ['@type' => 'GeoCoordinates'] + $office['geo'];
+        }
+
+        if ($office['maps_url'] ?? null) {
+            $data['hasMap'] = $office['maps_url'];
+        }
+
+        if ($site['memberships'] ?? null) {
+            $data['memberOf'] = collect($site['memberships'])->map(fn (array $membership) => [
+                '@type' => 'Organization',
+                'name' => $membership['name'].' ('.$membership['code'].')',
+            ])->all();
+        }
+
         $open = collect($office['hours'] ?? [])->filter(fn (array $row) => $row['opens'] && $row['day_codes']);
 
         if ($open->isNotEmpty()) {
@@ -84,6 +100,25 @@ class StructuredData
         }
 
         return $data;
+    }
+
+    /**
+     * One plain sentence about the company, built from config, for search
+     * engines and AI answers (structured data and llms.txt).
+     */
+    public static function summary(): string
+    {
+        $site = config('site');
+        $permits = collect($site['permits'])->map(fn (array $permit) => $permit['code'].' '.$permit['number'])->implode(' dan ');
+
+        return sprintf(
+            '%s (%s) adalah penyelenggara umroh dan haji khusus berizin resmi Kementerian Agama RI (%s), berdiri sejak %s, dengan kantor pusat di %s.',
+            $site['brand'],
+            $site['legal_name'],
+            $permits,
+            $site['founded'],
+            $site['office']['address'] ?: $site['office']['locality'],
+        );
     }
 
     /**

@@ -128,6 +128,7 @@
                     </span>
                 </li>
             </ul>
+            <x-office-map class="mt-6" />
             <x-social-links class="mt-6" />
         </section>
     </div>

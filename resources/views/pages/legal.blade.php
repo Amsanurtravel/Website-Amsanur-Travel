@@ -134,6 +134,7 @@
                     <li><a href="{{ $url }}" class="inline-flex min-h-11 items-center gap-2 font-semibold text-brand hover:underline" rel="noopener" target="_blank"><x-site-icon :name="Str::lower($network)" /> {{ $network }}: {{ Str::of($url)->after('.com/')->rtrim('/') }} <x-site-icon name="external" class="size-4" /></a></li>
                 @endforeach
             </ul>
+            <x-office-map class="mt-6" />
             @if ($hasRepresentatives)
                 <p class="mt-4 leading-relaxed text-slate-700">Perwakilan resmi kami di daerah tercantum di halaman <a href="{{ route('representatives') }}" class="font-semibold text-brand underline underline-offset-2">Perwakilan Daerah</a>. Pembayaran lewat perwakilan pun tetap ke rekening atas nama {{ $site['legal_name'] }}.</p>
             @endif

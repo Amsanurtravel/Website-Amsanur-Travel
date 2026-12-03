@@ -34,7 +34,7 @@ class ExportStaticSite extends Command
     private const MARKER = '.site-export';
 
     /** Routes that answer with a file instead of a page. */
-    private const FILE_ROUTES = ['/sitemap.xml', '/robots.txt'];
+    private const FILE_ROUTES = ['/sitemap.xml', '/robots.txt', '/llms.txt'];
 
     private HttpKernel $kernel;
 
@@ -144,6 +144,7 @@ class ExportStaticSite extends Command
             $this->enqueue('/', 'index.html');
             $this->enqueue('/sitemap.xml', 'sitemap.xml');
             $this->enqueue('/robots.txt', 'robots.txt');
+            $this->enqueue('/llms.txt', 'llms.txt');
             $this->enqueue($this->probe, '404.html');
 
             while (($uri = array_shift($this->queue)) !== null) {

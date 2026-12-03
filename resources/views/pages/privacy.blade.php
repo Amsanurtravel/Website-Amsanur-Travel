@@ -43,6 +43,9 @@
         <ul>
             <li>Halaman situs ini tidak memasang cookie pelacak.</li>
             <li>Saat Anda menekan tombol WhatsApp, kami hanya mencatat halaman dan paket yang diklik untuk statistik. Alamat IP, perangkat, dan nomor Anda tidak dicatat.</li>
+            @if ($site['office']['maps_embed_url'])
+                <li>Peta kantor kami ditampilkan dari Google Maps. Saat peta itu dimuat, Google dapat memasang cookie miliknya sesuai kebijakan privasi Google.</li>
+            @endif
             @if ($site['vercel_analytics'])
                 <li>Kami menghitung jumlah kunjungan dengan Vercel Web Analytics, tanpa cookie dan tanpa mengenali Anda secara pribadi.</li>
             @endif

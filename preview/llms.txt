@@ -1,0 +1,36 @@
+# Amsa Nur Tour & Travel
+
+> Amsa Nur Tour & Travel (PT Amsa Nur Indah Mandiri) adalah penyelenggara umroh dan haji khusus berizin resmi Kementerian Agama RI (PPIU 1031 Tahun 2019 dan PIHK 147 Tahun 2020), berdiri sejak 2002, dengan kantor pusat di Jl. Pramuka Raya No. 390 A, RT 010/RW 06, Kel. Paseban, Kec. Senen, Jakarta Pusat, DKI Jakarta 10440.
+
+## Izin resmi
+- PPIU (Penyelenggara Perjalanan Ibadah Umrah): Nomor 1031 Tahun 2019, 25 November 2019. Akreditasi B (82,54), berlaku 27 Februari 2025 sampai 26 Februari 2030.
+- PIHK (Penyelenggara Ibadah Haji Khusus): Nomor 147 Tahun 2020, 28 Februari 2020. Akreditasi B (81,60), berlaku 27 Februari 2025 sampai 26 Februari 2030.
+- Diawasi oleh Kementerian Haji dan Umrah Republik Indonesia. Status dicek di SISKOPATUH pada 3 November 2026.
+- Pembayaran hanya ke rekening atas nama PT Amsa Nur Indah Mandiri.
+
+## Kontak resmi
+- WhatsApp: 0821-1222-0576
+- Telepon kantor: (021) 3106932
+- Email: amsanur99@gmail.com
+- Kantor Pusat: Jl. Pramuka Raya No. 390 A, RT 010/RW 06, Kel. Paseban, Kec. Senen, Jakarta Pusat, DKI Jakarta 10440 ([Google Maps](https://www.google.com/maps/search/?api=1&query=PT.%20Amsa%20Nur%20Indah%20Mandiri%20Travel%20Umroh%20Haji%20Khusus))
+
+## Halaman utama
+- [Jadwal umroh](https://websiteamsanurtravel.vercel.app/umroh): jadwal keberangkatan dan harga per tipe kamar
+- [Haji khusus](https://websiteamsanurtravel.vercel.app/haji-khusus): program haji khusus (PIHK)
+- [Legalitas](https://websiteamsanurtravel.vercel.app/legalitas): nomor izin, akreditasi, dokumen perusahaan, rekening resmi
+- [Tentang kami](https://websiteamsanurtravel.vercel.app/tentang-kami): profil perusahaan dan kantor
+- [Perwakilan daerah](https://websiteamsanurtravel.vercel.app/perwakilan): perwakilan resmi di daerah
+- [Pembimbing](https://websiteamsanurtravel.vercel.app/pembimbing): pembimbing ibadah
+
+## Paket yang akan berangkat
+- [Umroh Ekonomis 12 Hari](https://websiteamsanurtravel.vercel.app/paket/umroh-ekonomis-12-hari-16-desember-2026): berangkat 16 Desember 2026, mulai Rp 45.500.000 per orang
+- [Umroh Ekonomis 12 Hari](https://websiteamsanurtravel.vercel.app/paket/umroh-ekonomis-12-hari-13-januari-2027): berangkat 13 Januari 2027, mulai Rp 35.000.000 per orang
+- [Umroh Awal Ramadhan 12 Hari](https://websiteamsanurtravel.vercel.app/paket/umroh-awal-ramadhan-12-hari-8-februari-2027): berangkat 8 Februari 2027, mulai Rp 44.500.000 per orang
+- [Haji Plus (Haji Khusus) 2027](https://websiteamsanurtravel.vercel.app/paket/haji-plus-haji-khusus-2027): jadwal keberangkatan menyusul, mulai USD 16.500 per orang
+- [Umroh Promo Milad 9 Hari](https://websiteamsanurtravel.vercel.app/paket/umroh-promo-milad-9-hari-juli-2027): jadwal keberangkatan menyusul, mulai Rp 28.500.000 per orang
+
+## Panduan
+- [Cara Cek Travel Umrah dan Haji Khusus Resmi Sebelum Membayar](https://websiteamsanurtravel.vercel.app/artikel/cara-cek-travel-umrah-dan-haji-resmi): Cek izin PPIU/PIHK lewat SatuHaji atau SISKOPATUH, kenali tanda penipuan travel, dan bayar hanya ke rekening resmi sesuai aturan.
+- [Checklist Syarat dan Dokumen Umrah: Daftar Persiapan yang Mudah Dicentang](https://websiteamsanurtravel.vercel.app/artikel/syarat-dan-dokumen-umrah): Checklist syarat umrah untuk WNI: paspor, identitas, JKN aktif, surat sehat, vaksin meningitis dan polio, visa, dan cek izin travel sebelum membayar.
+- [Cara Membaca Harga Paket Umrah: Tipe Kamar, Rincian Biaya, dan Biaya Tambahan](https://websiteamsanurtravel.vercel.app/artikel/memahami-biaya-paket-umrah): Panduan membaca harga paket umrah: tipe kamar quad, triple, double, komponen termasuk dan tidak termasuk, biaya tambahan, dan alasan harga berubah.
+- [Umrah Mandiri atau Lewat Travel Resmi? Perbandingan Jujur Menurut Aturan Terbaru](https://websiteamsanurtravel.vercel.app/artikel/umrah-mandiri-atau-lewat-travel-resmi): Umrah mandiri sah menurut UU 14/2025, tapi pelindungannya berbeda dengan lewat PPIU. Simak perbandingan, risiko, dan cara cek izin travel.
