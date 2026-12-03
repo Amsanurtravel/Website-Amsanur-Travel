@@ -28,3 +28,7 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Salinan statis untuk hosting (dibuat php artisan site:export --host=apache)
+/hosting
+/hosting.zip

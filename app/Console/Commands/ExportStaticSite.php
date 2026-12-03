@@ -24,9 +24,11 @@ class ExportStaticSite extends Command
 {
     protected $signature = 'site:export
         {--url= : Alamat publik salinan statis (bawaan: SITE_PREVIEW_URL)}
-        {--path=preview : Folder hasil, relatif terhadap folder proyek}';
+        {--path=preview : Folder hasil, relatif terhadap folder proyek}
+        {--host=vercel : Tempat salinan ditayangkan: vercel (pratinjau) atau apache (hosting Hostinger, dengan .htaccess)}
+        {--indexable : Izinkan Google mengindeks salinan (hanya untuk --host=apache)}';
 
-    protected $description = 'Ekspor halaman publik menjadi file statis untuk pratinjau di Vercel';
+    protected $description = 'Ekspor halaman publik menjadi file statis, untuk pratinjau di Vercel atau hosting biasa';
 
     /** Marks a folder made by this command, so nothing else is ever replaced. */
     private const MARKER = '.site-export';
@@ -78,6 +80,22 @@ class ExportStaticSite extends Command
             return self::FAILURE;
         }
 
+        $host = (string) $this->option('host');
+        $indexable = (bool) $this->option('indexable');
+
+        if (! in_array($host, ['vercel', 'apache'], true)) {
+            $this->error("--host harus vercel atau apache, bukan {$host}.");
+
+            return self::FAILURE;
+        }
+
+        // vercel.json sends "noindex" on every page of the preview.
+        if ($indexable && $host !== 'apache') {
+            $this->error('--indexable hanya untuk --host=apache. Pratinjau Vercel selalu noindex (vercel.json).');
+
+            return self::FAILURE;
+        }
+
         // A running Vite dev server would put localhost addresses in every page.
         if (is_file(public_path('hot'))) {
             $this->error('Server Vite (npm run dev) sedang berjalan. Hentikan dulu, lalu jalankan npm run build.');
@@ -106,22 +124,33 @@ class ExportStaticSite extends Command
         $this->localRoot = rtrim((string) config('app.url'), '/');
 
         // Uploads (the mentor photo, article covers) get their address from the disk, not the request.
-        // The preview is served by Vercel, which also serves the Web Analytics script.
-        config(['app.url' => $root, 'app.debug' => false, 'filesystems.disks.public.url' => $root.'/storage', 'site.vercel_analytics' => true]);
+        // Only Vercel serves the Web Analytics script, so other hosts do not load it.
+        config(['app.url' => $root, 'app.debug' => false, 'filesystems.disks.public.url' => $root.'/storage', 'site.vercel_analytics' => $host === 'vercel']);
         Storage::forgetDisk('public');
         URL::forceRootUrl($root);
         URL::forceScheme($scheme);
 
+        // robots.txt only lets search engines in on production (see RobotsController).
+        $previousEnvironment = app()->environment();
+
+        if ($indexable) {
+            app()->instance('env', 'production');
+        }
+
         $build = $target.'.partial';
         $filesystem->deleteDirectory($build);
 
-        $this->enqueue('/', 'index.html');
-        $this->enqueue('/sitemap.xml', 'sitemap.xml');
-        $this->enqueue('/robots.txt', 'robots.txt');
-        $this->enqueue($this->probe, '404.html');
+        try {
+            $this->enqueue('/', 'index.html');
+            $this->enqueue('/sitemap.xml', 'sitemap.xml');
+            $this->enqueue('/robots.txt', 'robots.txt');
+            $this->enqueue($this->probe, '404.html');
 
-        while (($uri = array_shift($this->queue)) !== null) {
-            $this->exportPage($uri, $build);
+            while (($uri = array_shift($this->queue)) !== null) {
+                $this->exportPage($uri, $build);
+            }
+        } finally {
+            app()->instance('env', $previousEnvironment);
         }
 
         $this->copyFiles($build);
@@ -139,6 +168,10 @@ class ExportStaticSite extends Command
 
         $filesystem->put($build.'/'.self::MARKER, "Dibuat oleh php artisan site:export untuk {$root}\n");
 
+        if ($host === 'apache') {
+            $filesystem->put($build.'/.htaccess', $this->htaccess($indexable));
+        }
+
         if (! $this->replace($build, $target)) {
             return self::FAILURE;
         }
@@ -146,7 +179,60 @@ class ExportStaticSite extends Command
         $this->info(sprintf('%d halaman dan %d file siap di %s untuk %s.', count($this->pages), count($this->files), $target, $root));
         $this->line(sprintf('%d tautan WhatsApp mengarah langsung ke wa.me (klik tidak tercatat di salinan statis).', count($this->whatsapp)));
 
+        if ($host === 'apache') {
+            $this->line($indexable ? 'Google boleh mengindeks salinan ini.' : 'Salinan ini noindex: Google belum boleh mengindeksnya. Tambahkan --indexable saat klien siap.');
+        }
+
         return self::SUCCESS;
+    }
+
+    /**
+     * Rules for an Apache or LiteSpeed host (Hostinger): the clean addresses
+     * Vercel gives for free (/umroh from umroh.html), the site 404 page and
+     * the same headers and caching as vercel.json.
+     */
+    private function htaccess(bool $indexable): string
+    {
+        $robots = $indexable ? '' : "Header always set X-Robots-Tag \"noindex, nofollow\"\n";
+
+        return str_replace('{{robots}}', $robots, <<<'HTACCESS'
+# Dibuat oleh php artisan site:export. Perubahan di server hilang saat salinan baru diunggah.
+Options -Indexes
+DirectorySlash Off
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# /umroh/ menjadi /umroh
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# /umroh dibuka dari umroh.html
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+{{robots}}
+<FilesMatch "\.(webp|jpe?g|png|svg|ico|woff2?)$">
+Header set Cache-Control "public, max-age=2592000"
+</FilesMatch>
+# Berkas CSS hasil build bernama dengan hash, jadi aman disimpan lama.
+<FilesMatch "\.css$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/plain application/xml image/svg+xml
+</IfModule>
+
+HTACCESS);
     }
 
     private function exportPage(string $uri, string $build): void

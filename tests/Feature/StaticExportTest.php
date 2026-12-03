@@ -82,6 +82,44 @@ class StaticExportTest extends TestCase
         $this->assertStringContainsString('tanpa cookie', File::get("{$this->folder}/kebijakan-privasi.html"));
     }
 
+    public function test_a_copy_for_an_ordinary_host_has_htaccess_and_no_vercel_script(): void
+    {
+        $this->export(['--host' => 'apache'])->assertSuccessful();
+
+        $htaccess = File::get("{$this->folder}/.htaccess");
+        $this->assertStringContainsString('ErrorDocument 404 /404.html', $htaccess);
+        $this->assertStringContainsString('RewriteCond %{REQUEST_FILENAME}.html -f', $htaccess);
+        $this->assertStringNotContainsString('{{robots}}', $htaccess);
+
+        // Not open to Google until the client says so.
+        $this->assertStringContainsString('X-Robots-Tag "noindex, nofollow"', $htaccess);
+        $this->assertStringContainsString('Disallow: /', File::get("{$this->folder}/robots.txt"));
+        $this->assertStringNotContainsString('Disallow: /admin', File::get("{$this->folder}/robots.txt"));
+
+        $this->assertStringNotContainsString('/_vercel/', File::get("{$this->folder}/index.html"));
+        $this->assertStringNotContainsString('Vercel', File::get("{$this->folder}/kebijakan-privasi.html"));
+    }
+
+    public function test_an_indexable_copy_lets_search_engines_in(): void
+    {
+        $this->export(['--host' => 'apache', '--indexable' => true])->assertSuccessful();
+
+        $this->assertStringNotContainsString('X-Robots-Tag', File::get("{$this->folder}/.htaccess"));
+        $this->assertStringContainsString('Sitemap: https://pratinjau.test/sitemap.xml', File::get("{$this->folder}/robots.txt"));
+        $this->assertStringContainsString('Disallow: /admin', File::get("{$this->folder}/robots.txt"));
+
+        // Back to the real environment once the export is done.
+        $this->assertTrue(app()->environment('testing'));
+    }
+
+    public function test_the_vercel_preview_is_never_indexable_and_the_host_must_be_known(): void
+    {
+        $this->export(['--indexable' => true])->assertFailed();
+        $this->export(['--host' => 'netlify'])->assertFailed();
+
+        $this->assertDirectoryDoesNotExist($this->folder);
+    }
+
     public function test_uploaded_photos_are_copied_with_the_preview_address(): void
     {
         $photo = 'mentors/uji-ekspor-'.Str::lower(Str::random(6)).'.jpg';
@@ -170,8 +208,11 @@ class StaticExportTest extends TestCase
             ->assertSee(route('umrah.index'), false);
     }
 
-    private function export(): PendingCommand
+    /**
+     * @param  array<string, mixed>  $options
+     */
+    private function export(array $options = []): PendingCommand
     {
-        return $this->artisan('site:export', ['--url' => 'https://pratinjau.test', '--path' => $this->folder]);
+        return $this->artisan('site:export', ['--url' => 'https://pratinjau.test', '--path' => $this->folder] + $options);
     }
 }
