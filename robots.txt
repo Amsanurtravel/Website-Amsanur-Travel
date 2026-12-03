@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /wa
+
+Sitemap: https://amsanurtravel.com/sitemap.xml
