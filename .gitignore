@@ -32,3 +32,5 @@ Thumbs.db
 # Salinan statis untuk hosting (dibuat php artisan site:export --host=apache)
 /hosting
 /hosting.zip
+/storage/framework/publish-site
+/storage/framework/publish-repo

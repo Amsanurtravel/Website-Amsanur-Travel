@@ -224,6 +224,10 @@ return [
     // so site:export turns this on by itself; leave it off on any other host.
     'vercel_analytics' => (bool) env('SITE_VERCEL_ANALYTICS', false),
 
+    // The live site (a static copy on Hostinger) and the GitHub branch Hostinger deploys (php artisan site:publish).
+    'live_url' => env('SITE_LIVE_URL', 'https://amsanurtravel.com'),
+    'publish_remote' => env('SITE_PUBLISH_REMOTE', 'https://Amsanurtravel@github.com/Amsanurtravel/Website-Amsanur-Travel.git'),
+
     // Address of the static copy for the client preview on Vercel (php artisan site:export).
     'preview_url' => env('SITE_PREVIEW_URL', 'https://websiteamsanurtravel.vercel.app'),
 

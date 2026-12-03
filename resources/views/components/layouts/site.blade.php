@@ -40,7 +40,9 @@
         @if ($noindex)
             <meta name="robots" content="noindex, follow">
         @endif
-        <link rel="canonical" href="{{ $canonical }}">
+        @if ($canonical)
+            <link rel="canonical" href="{{ $canonical }}">
+        @endif
         <x-favicons />
         <meta name="theme-color" content="#0f2a5a">
 
@@ -51,7 +53,9 @@
         @if ($description)
             <meta property="og:description" content="{{ $description }}">
         @endif
-        <meta property="og:url" content="{{ $canonical }}">
+        @if ($canonical)
+            <meta property="og:url" content="{{ $canonical }}">
+        @endif
         <meta property="og:image" content="{{ $image }}">
         @if ($type === 'article' && $published)
             <meta property="article:published_time" content="{{ $published->toAtomString() }}">

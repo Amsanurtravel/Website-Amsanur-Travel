@@ -1,4 +1,5 @@
-<x-layouts.site title="Halaman tidak ditemukan" noindex>
+{{-- No canonical: the same page answers every missing address. --}}
+<x-layouts.site title="Halaman tidak ditemukan" noindex :canonical="false">
     <section class="mx-auto max-w-3xl px-4 py-16 text-center md:py-24">
         <p class="text-sm font-semibold tracking-wide text-gold-dark uppercase">Halaman 404</p>
         <h1 class="mt-2 font-serif text-3xl font-bold text-brand-dark md:text-4xl">Halaman tidak ditemukan</h1>

@@ -37,19 +37,15 @@ git push
 
 Vercel menayangkan versi baru otomatis setelah `git push`.
 
-## Salinan statis untuk hosting (amsanurtravel.com)
+## Situs live (amsanurtravel.com)
 
-Selama hosting belum menjalankan Laravel (paket Single Hostinger tidak punya SSH), salinan statis yang sama diunggah ke `public_html`. Bedanya dengan pratinjau: alamatnya `https://amsanurtravel.com`, tanpa skrip Vercel Analytics, dan ada `.htaccess` untuk alamat bersih (`/umroh`) dan halaman 404.
+Situs live adalah salinan statis di Hostinger. Hostinger menarik branch `hostinger` lewat menu GIT (Auto Deployment aktif), jadi menerbitkan perubahan cukup satu perintah:
 
 ```bash
-npm run build
-php artisan site:export --url=https://amsanurtravel.com --host=apache --path=hosting
-tar -a -c -f hosting.zip --exclude=.site-export -C hosting .
+php artisan site:publish
 ```
 
-Unggah `hosting.zip` ke `public_html` lewat File Manager Hostinger, lalu ekstrak di tempat. Folder `hosting/` dan `hosting.zip` tidak masuk Git.
-
-Salinan ini `noindex` (Google belum boleh mengindeks). Saat klien siap, tambahkan `--indexable` pada perintah ekspor.
+Perintah ini menjalankan `npm run build`, mengekspor halaman untuk `https://amsanurtravel.com` (boleh diindeks Google), lalu mengirim hasilnya ke branch `hostinger`. Branch itu hanya berisi file jadi, bukan kode Laravel. Push ke `main` tidak mengubah situs live.
 
 ## Tes
 
