@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GalleryPhoto;
 use App\Models\Mentor;
 use App\Models\Representative;
 use App\Support\Faq;
@@ -36,6 +37,8 @@ class PageController extends Controller
     {
         return view('pages.about', [
             'mentors' => Mentor::active()->get(),
+            'gallery' => GalleryPhoto::published()->limit(6)->get(),
+            'galleryCount' => GalleryPhoto::where('is_published', true)->count(),
             'schema' => [
                 StructuredData::organization(),
                 StructuredData::breadcrumbs([['Beranda', route('home')], ['Tentang Kami', route('about')]]),

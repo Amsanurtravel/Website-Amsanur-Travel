@@ -27,7 +27,7 @@
         <div class="mx-auto max-w-6xl px-4 py-8 md:py-10">
             <x-breadcrumbs :trail="[['Beranda', route('home')], $listing]" />
 
-            <div class="mt-4 flex flex-wrap gap-2 text-xs font-bold tracking-wide uppercase">
+            <div class="mt-4 flex flex-wrap gap-2 text-sm font-bold tracking-wide uppercase">
                 <span class="rounded-full bg-brand px-3 py-1 text-white">{{ $package->typeLabel() }}</span>
                 @if ($package->program_label)
                     <span class="rounded-full bg-gold-light px-3 py-1 text-brand-dark">{{ $package->program_label }}</span>
@@ -64,7 +64,7 @@
         <div class="mx-auto max-w-6xl px-4 pt-6">
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-red/30 bg-red-50 p-5">
                 <p class="flex items-center gap-2 font-semibold text-brand-dark"><x-site-icon name="info" class="text-brand-red" /> Keberangkatan ini sudah lewat.</p>
-                <a href="{{ $listing[1] }}" class="inline-flex items-center gap-1 py-2 font-semibold text-brand hover:underline">Lihat jadwal terbaru <x-site-icon name="arrow-right" class="size-4" /></a>
+                <a href="{{ $listing[1] }}" class="inline-flex min-h-11 items-center gap-1 font-semibold text-brand hover:underline">Lihat jadwal terbaru <x-site-icon name="arrow-right" class="size-4" /></a>
             </div>
         </div>
     @endif
@@ -84,7 +84,8 @@
             <section aria-labelledby="harga">
                 <h2 id="harga" class="font-serif text-2xl font-bold text-brand-dark">Harga per orang</h2>
                 @if ($prices)
-                    <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200">
+                    {{-- overflow-x-auto still clips to the rounded corners, and lets enlarged text scroll instead of cutting off the prices. --}}
+                    <div class="mt-4 overflow-x-auto rounded-2xl border border-slate-200">
                         <table class="w-full text-left">
                             <caption class="sr-only">Harga per orang menurut tipe kamar</caption>
                             <thead class="bg-slate-50 text-sm text-slate-600">
@@ -162,7 +163,7 @@
                 @php($hasDates = collect($itinerary)->contains(fn ($row) => $row['date']))
                 <section aria-labelledby="jadwal-perjalanan">
                     <h2 id="jadwal-perjalanan" class="font-serif text-2xl font-bold text-brand-dark">{{ $isHaji ? 'Perkiraan jadwal perjalanan' : 'Jadwal perjalanan' }}</h2>
-                    <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200">
+                    <div class="mt-4 overflow-x-auto rounded-2xl border border-slate-200">
                         <table class="w-full text-left text-sm">
                             <thead class="bg-cream text-brand-dark">
                                 <tr>
@@ -282,7 +283,7 @@
                         <x-site-icon name="whatsapp" /> Tanya &amp; daftar
                     </x-whatsapp-link>
                 @endunless
-                <p class="mt-4 text-xs leading-relaxed text-slate-500">Pesan WhatsApp sudah terisi nama paket dan tanggalnya, jadi tim kami langsung tahu yang Anda tanyakan.</p>
+                <p class="mt-4 text-sm leading-relaxed text-slate-500">Pesan WhatsApp sudah terisi nama paket dan tanggalnya, jadi tim kami langsung tahu yang Anda tanyakan.</p>
             </div>
         </aside>
     </div>
@@ -300,19 +301,19 @@
         </section>
     @endif
 
-    {{-- Phone: price and WhatsApp always within thumb reach. --}}
-    <div class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,42,90,0.08)] backdrop-blur lg:hidden">
-        <div class="mx-auto flex max-w-6xl items-center justify-between gap-2">
+    {{-- Phone: price and WhatsApp always within thumb reach. Opaque (no blur) for cheap phones; wraps to two rows when the text is enlarged, so the button never leaves the screen. --}}
+    <div class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,42,90,0.08)] lg:hidden">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-2">
             @if ($lowest)
                 <p class="leading-tight">
-                    <span class="block text-xs text-slate-500">Mulai</span>
+                    <span class="block text-sm text-slate-500">Mulai</span>
                     <span class="block text-lg font-bold whitespace-nowrap text-brand-dark">{{ $package->money($lowest['amount']) }}</span>
                 </p>
             @endif
             @if ($departed)
-                <a href="{{ $listing[1] }}" class="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-brand px-5 font-semibold whitespace-nowrap text-white">Jadwal terbaru</a>
+                <a href="{{ $listing[1] }}" class="ml-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-5 font-semibold text-white">Jadwal terbaru</a>
             @else
-                <x-whatsapp-link :package="$package" class="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-wa px-5 font-semibold whitespace-nowrap text-white hover:bg-wa-dark">
+                <x-whatsapp-link :package="$package" class="ml-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-wa px-5 font-semibold text-white hover:bg-wa-dark">
                     <x-site-icon name="whatsapp" /> Tanya &amp; daftar
                 </x-whatsapp-link>
             @endif

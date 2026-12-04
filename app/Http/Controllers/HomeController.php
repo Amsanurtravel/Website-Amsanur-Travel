@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Models\GalleryPhoto;
 use App\Models\Mentor;
 use App\Models\Package;
 use App\Models\Testimonial;
 use App\Support\Faq;
+use App\Support\HomeHero;
 use App\Support\StructuredData;
 use Illuminate\Contracts\View\View;
 
@@ -23,6 +25,9 @@ class HomeController extends Controller
             'mentors' => Mentor::active()->limit(2)->get(),
             'testimonials' => Testimonial::published()->limit(3)->get(),
             'articles' => Article::published()->with('category')->latest('published_at')->limit(3)->get(),
+            'gallery' => GalleryPhoto::published()->limit(4)->get(),
+            'galleryCount' => GalleryPhoto::where('is_published', true)->count(),
+            'hero' => HomeHero::current(),
             'faqs' => $faqs,
             'schema' => [StructuredData::organization(), StructuredData::website(), StructuredData::faq($faqs)],
         ]);

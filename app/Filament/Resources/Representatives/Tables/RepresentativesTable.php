@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Representatives\Tables;
 
+use App\Filament\Actions\VisibilityBulkActions;
 use App\Models\Representative;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -44,6 +45,7 @@ class RepresentativesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...VisibilityBulkActions::make('perwakilan', 'is_active'),
                     DeleteBulkAction::make(),
                 ]),
             ])

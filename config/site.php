@@ -193,29 +193,7 @@ return [
         'YouTube' => env('SITE_YOUTUBE'),
     ]),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Pilgrim photos
-    |--------------------------------------------------------------------------
-    |
-    | From past trips, taken from the company profile (2024); the client agreed
-    | on 4 November 2026 that they may be shown. Files live in
-    | public/images/jemaah as {file}-480.webp and {file}-960.webp (3:2);
-    | 'width'/'height' describe the larger one. The home page shows the first
-    | four, "Tentang Kami" all of them.
-    |
-    */
-
-    'gallery' => [
-        ['file' => 'ziarah-madinah', 'width' => 960, 'height' => 640, 'caption' => 'Ziarah di sekitar kota Madinah', 'alt' => 'Rombongan jemaah membentangkan spanduk Jamaah Umroh PT Amsa Nur Indah Mandiri di depan sebuah masjid di Madinah'],
-        ['file' => 'ibadah-makkah', 'width' => 960, 'height' => 640, 'caption' => 'Beribadah di Makkah', 'alt' => 'Jemaah Amsa Nur berpakaian ihram saat beribadah di Makkah'],
-        ['file' => 'manasik-jakarta', 'width' => 960, 'height' => 640, 'caption' => 'Manasik di Jakarta sebelum berangkat', 'alt' => 'Jemaah mengikuti manasik umroh di aula hotel di Jakarta'],
-        ['file' => 'masjid-nabawi', 'width' => 960, 'height' => 640, 'caption' => 'Beribadah di Madinah (Raudhah)', 'alt' => 'Jemaah pria Amsa Nur berfoto bersama di dalam Masjid Nabawi'],
-        ['file' => 'ziarah-makkah', 'width' => 960, 'height' => 640, 'caption' => 'Ziarah di sekitar kota Makkah', 'alt' => 'Rombongan jemaah dengan spanduk Amsa Nur di kaki bukit saat ziarah di sekitar Makkah'],
-        ['file' => 'bandara', 'width' => 864, 'height' => 576, 'caption' => 'Hari pertama: Jakarta–Jeddah–Makkah', 'alt' => 'Rombongan jemaah berfoto dengan spanduk Selamat Datang Jamaah Umroh di bandara'],
-        ['file' => 'qiyamul-lail', 'width' => 960, 'height' => 640, 'caption' => 'Pelatihan qiyamul lail di Makkah', 'alt' => 'Jemaah salat berjamaah saat pelatihan qiyamul lail'],
-        ['file' => 'pelataran-nabawi', 'width' => 960, 'height' => 640, 'caption' => 'Beribadah di Madinah', 'alt' => 'Jemaah duduk di pelataran Masjid Nabawi pada malam hari'],
-    ],
+    // Pilgrim photos moved to the admin panel (Galeri, table gallery_photos) in December 2026.
 
     // Google Analytics 4 measurement ID (G-...). No analytics script while empty.
     'ga4_id' => env('SITE_GA4_ID'),

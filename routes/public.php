@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LlmsController;
 use App\Http\Controllers\PackageController;
@@ -31,6 +32,7 @@ Route::get('/legalitas', [PageController::class, 'legal'])->name('legal');
 Route::get('/tentang-kami', [PageController::class, 'about'])->name('about');
 Route::get('/perwakilan', [PageController::class, 'representatives'])->name('representatives');
 Route::get('/pembimbing', [PageController::class, 'mentors'])->name('mentors');
+Route::get('/galeri', GalleryController::class)->name('gallery');
 Route::get('/kebijakan-privasi', [PageController::class, 'privacy'])->name('privacy');
 
 Route::get('/artikel', [ArticleController::class, 'index'])->name('articles.index');

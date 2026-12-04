@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Articles\Tables;
 
+use App\Filament\Actions\VisibilityBulkActions;
 use App\Models\Article;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -34,6 +35,7 @@ class ArticlesTable
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'published' => 'Terbit',
                         'scheduled' => 'Terjadwal',
+                        'hidden' => 'Disembunyikan',
                         default => 'Draf',
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -62,11 +64,13 @@ class ArticlesTable
                         'draft' => 'Draf',
                         'scheduled' => 'Terjadwal',
                         'published' => 'Terbit',
+                        'hidden' => 'Disembunyikan',
                     ])
                     ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
-                        'draft' => $query->whereNull('published_at'),
-                        'scheduled' => $query->where('published_at', '>', now()),
+                        'draft' => $query->where('is_published', true)->whereNull('published_at'),
+                        'scheduled' => $query->where('is_published', true)->where('published_at', '>', now()),
                         'published' => $query->published(),
+                        'hidden' => $query->where('is_published', false),
                         default => $query,
                     }),
             ])
@@ -81,6 +85,7 @@ class ArticlesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...VisibilityBulkActions::make('artikel'),
                     DeleteBulkAction::make(),
                 ]),
             ])

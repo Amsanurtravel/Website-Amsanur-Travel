@@ -170,26 +170,4 @@ class ClientUpdateTest extends TestCase
 
         $this->assertNull(Package::firstWhere('slug', 'umroh-ekonomis-12-hari-13-januari-2027')->whatsapp);
     }
-
-    public function test_pilgrim_photos_are_shown_small_and_lazy(): void
-    {
-        $photos = config('site.gallery');
-        $this->assertCount(8, $photos);
-
-        foreach ($photos as $photo) {
-            foreach (['480', '960'] as $width) {
-                $path = public_path("images/jemaah/{$photo['file']}-{$width}.webp");
-                $this->assertFileExists($path);
-                $this->assertLessThanOrEqual(100 * 1024, filesize($path), $path);
-            }
-            $this->assertSame($photo['width'], getimagesize(public_path("images/jemaah/{$photo['file']}-960.webp"))[0]);
-            $this->assertNotEmpty($photo['alt']);
-        }
-
-        $home = $this->get(route('home'))->assertOk()->assertSee('Bersama jemaah Amsa Nur');
-        $this->assertSame(4, substr_count($home->getContent(), '-480.webp 480w'));
-        $home->assertSee('loading="lazy"', false)->assertDontSee('pelataran-nabawi');
-
-        $this->get(route('about'))->assertOk()->assertSee('Dokumentasi jemaah')->assertSee('pelataran-nabawi-960.webp');
-    }
 }

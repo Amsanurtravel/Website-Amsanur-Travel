@@ -41,6 +41,13 @@ class Testimonial extends Model
      */
     protected static function booted(): void
     {
+        // Sample entries ("[Contoh] ...") only show the client what a testimonial looks like; they never go on the site.
+        static::saving(function (Testimonial $testimonial) {
+            if (Str::startsWith($testimonial->name, '[Contoh]')) {
+                $testimonial->is_published = false;
+            }
+        });
+
         static::updated(function (Testimonial $testimonial) {
             $old = $testimonial->getOriginal('photo_path');
 

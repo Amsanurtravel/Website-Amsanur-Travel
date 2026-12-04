@@ -36,6 +36,21 @@
     }
 }
 
+/*
+ * Keeps a focused element clear of what is fixed to the bottom of the screen: the WhatsApp
+ * button, and below lg the price bar on package pages, which grows to two rows (about 8rem)
+ * on a 320px screen or with enlarged text. In rem, so it grows with the text the way the bar does.
+ */
+html {
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (width < 64rem) {
+    html {
+        scroll-padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
 /* Back-to-top button, shown by a small inline script once the visitor has scrolled. */
 .back-to-top {
     visibility: hidden;
@@ -44,13 +59,24 @@
     transition:
         opacity 0.2s,
         transform 0.2s,
-        visibility 0.2s;
+        visibility 0.2s,
+        background-color 0.2s,
+        border-color 0.2s,
+        color 0.2s;
 }
 
 .back-to-top.is-visible {
     visibility: visible;
     opacity: 1;
     transform: none;
+}
+
+/* Pressed: the colours swap (gold button, navy arrow) and stay so until the button hides at the top. */
+.back-to-top:active,
+.back-to-top.is-pressed {
+    background-color: var(--color-gold-light);
+    border-color: var(--color-brand-dark);
+    color: var(--color-brand-dark);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -158,4 +184,29 @@
     border: 1px solid #d9e2ec;
     padding: 0.5rem 0.75rem;
     text-align: left;
+}
+
+/* Home hero slideshow: a slow crossfade, none for visitors who asked for less motion. */
+.hero-slide {
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.hero-slide.is-active {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+        transition: none;
+    }
+}
+
+[data-hero-toggle] .hero-play,
+[data-hero-toggle].is-paused .hero-pause {
+    display: none;
+}
+
+[data-hero-toggle].is-paused .hero-play {
+    display: block;
 }

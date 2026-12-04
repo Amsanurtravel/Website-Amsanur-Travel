@@ -78,11 +78,14 @@
             </x-whatsapp-link>
         </section>
 
-        @if (config('site.gallery'))
+        @if ($gallery->isNotEmpty())
             <section id="dokumentasi" aria-labelledby="dokumentasi-judul" class="scroll-mt-6">
                 <h2 id="dokumentasi-judul" class="font-serif text-2xl font-bold text-brand-dark">Dokumentasi jemaah</h2>
                 <p class="mt-2 text-slate-700">Rombongan jemaah Amsa Nur pada perjalanan umroh sebelumnya.</p>
-                <x-jemaah-gallery class="mt-5 md:grid-cols-3" sizes="(min-width: 896px) 280px, (min-width: 768px) 33vw, 50vw" />
+                <x-jemaah-gallery :photos="$gallery" class="mt-5 md:grid-cols-3" sizes="(min-width: 896px) 280px, (min-width: 768px) 33vw, 50vw" />
+                @if ($galleryCount > $gallery->count())
+                    <a href="{{ route('gallery') }}" class="mt-4 inline-flex min-h-11 items-center gap-1 font-semibold text-brand hover:underline">Lihat semua {{ $galleryCount }} foto <x-site-icon name="arrow-right" class="size-4" /></a>
+                @endif
             </section>
         @endif
 

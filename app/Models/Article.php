@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\GeneratesSlug;
+use App\Support\ResponsiveImage;
 use Carbon\CarbonInterface;
 use Database\Factories\ArticleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -24,16 +25,33 @@ use Illuminate\Support\Str;
     'cover_alt',
     'cover_width',
     'cover_height',
+    'cover_credit',
     'seo_title',
     'seo_description',
     'author_name',
     'reviewer_name',
     'published_at',
+    'is_published',
 ])]
 class Article extends Model
 {
     /** @use HasFactory<ArticleFactory> */
     use GeneratesSlug, HasFactory;
+
+    /**
+     * New rows are visible once their publish time has come; the switch hides them without losing that time.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_published' => true,
+    ];
+
+    /**
+     * WebP widths made from every cover: article cards on phones, cards on
+     * wide screens and the article page on phones, the article page on laptops.
+     */
+    public const COVER_WIDTHS = [480, 960, 1600];
 
     /**
      * Get the attributes that should be cast.
@@ -44,6 +62,7 @@ class Article extends Model
     {
         return [
             'published_at' => 'datetime',
+            'is_published' => 'boolean',
         ];
     }
 
@@ -80,11 +99,12 @@ class Article extends Model
     }
 
     /**
-     * One of draft, scheduled or published, derived from `published_at`.
+     * One of hidden, draft, scheduled or published, from the switch and `published_at`.
      */
     protected function status(): Attribute
     {
         return Attribute::get(fn () => match (true) {
+            ! $this->is_published => 'hidden',
             $this->published_at === null => 'draft',
             $this->published_at->isFuture() => 'scheduled',
             default => 'published',
@@ -92,23 +112,26 @@ class Article extends Model
     }
 
     /**
-     * A replaced or removed cover is deleted from the public disk too.
+     * A new cover gets its small WebP copies; a replaced or removed cover is
+     * deleted from the public disk together with its copies.
      */
     protected static function booted(): void
     {
+        static::saving(function (Article $article) {
+            if ($article->isDirty('cover_path') && filled($article->cover_path)) {
+                ResponsiveImage::generate($article->cover_path, self::COVER_WIDTHS);
+            }
+        });
+
         static::updated(function (Article $article) {
             $old = $article->getOriginal('cover_path');
 
             if ($article->wasChanged('cover_path') && filled($old)) {
-                Storage::disk('public')->delete($old);
+                ResponsiveImage::delete($old, self::COVER_WIDTHS);
             }
         });
 
-        static::deleted(function (Article $article) {
-            if (filled($article->cover_path)) {
-                Storage::disk('public')->delete($article->cover_path);
-            }
-        });
+        static::deleted(fn (Article $article) => ResponsiveImage::delete($article->cover_path, self::COVER_WIDTHS));
     }
 
     /**
@@ -147,7 +170,7 @@ class Article extends Model
 
     public function scopePublished(Builder $query): void
     {
-        $query->whereNotNull('published_at')->where('published_at', '<=', now());
+        $query->where('is_published', true)->whereNotNull('published_at')->where('published_at', '<=', now());
     }
 
     public function category(): BelongsTo
@@ -172,9 +195,21 @@ class Article extends Model
         return max(1, (int) ceil(Str::wordCount(strip_tags($this->body_html)) / 200));
     }
 
-    public function coverUrl(): ?string
+    /**
+     * The uploaded cover, or its WebP copy of the given width when it exists.
+     */
+    public function coverUrl(?int $width = null): ?string
     {
-        return $this->cover_path ? Storage::disk('public')->url($this->cover_path) : null;
+        if (! $this->cover_path) {
+            return null;
+        }
+
+        return $width ? ResponsiveImage::url($this->cover_path, $width) : Storage::disk('public')->url($this->cover_path);
+    }
+
+    public function coverSrcset(): string
+    {
+        return $this->cover_path ? ResponsiveImage::srcset($this->cover_path, self::COVER_WIDTHS, $this->cover_width) : '';
     }
 
     /**

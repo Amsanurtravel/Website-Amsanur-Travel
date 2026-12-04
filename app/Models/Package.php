@@ -54,11 +54,21 @@ use Illuminate\Support\Str;
     'seo_title',
     'seo_description',
     'published_at',
+    'is_published',
 ])]
 class Package extends Model
 {
     /** @use HasFactory<PackageFactory> */
     use GeneratesSlug, HasFactory;
+
+    /**
+     * New rows are visible once their publish time has come; the switch hides them without losing that time.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_published' => true,
+    ];
 
     public const UMRAH = 'umrah';
 
@@ -107,15 +117,17 @@ class Package extends Model
             'itinerary' => 'array',
             'seats_left' => 'integer',
             'published_at' => 'datetime',
+            'is_published' => 'boolean',
         ];
     }
 
     /**
-     * One of draft, scheduled or published, derived from `published_at`.
+     * One of hidden, draft, scheduled or published, from the switch and `published_at`.
      */
     protected function status(): Attribute
     {
         return Attribute::get(fn () => match (true) {
+            ! $this->is_published => 'hidden',
             $this->published_at === null => 'draft',
             $this->published_at->isFuture() => 'scheduled',
             default => 'published',
@@ -210,7 +222,7 @@ class Package extends Model
 
     public function scopePublished(Builder $query): void
     {
-        $query->whereNotNull('published_at')->where('published_at', '<=', now());
+        $query->where('is_published', true)->whereNotNull('published_at')->where('published_at', '<=', now());
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\GalleryPhoto;
 use App\Models\Mentor;
 use App\Models\Package;
 use App\Models\Representative;
@@ -27,6 +28,7 @@ class SitemapController extends Controller
                     route('haji.index'),
                     route('legal'),
                     route('about'),
+                    GalleryPhoto::where('is_published', true)->exists() ? route('gallery') : null,
                     Representative::active()->exists() ? route('representatives') : null,
                     Mentor::active()->exists() ? route('mentors') : null,
                     route('privacy'),

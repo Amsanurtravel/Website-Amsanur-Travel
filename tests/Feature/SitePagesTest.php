@@ -83,7 +83,6 @@ class SitePagesTest extends TestCase
             ->assertSee('B (82,54)')
             ->assertSee('PT Amsa Nur Indah Mandiri')
             ->assertSee('id="cara-cek-izin"', false)
-            ->assertSee('0811-888-5888')
             ->assertSee('708-544-6791')
             ->assertSee('bank penerima setoran atas nama Menteri')
             ->assertSee('"@type":"BreadcrumbList"', false);

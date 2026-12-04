@@ -275,6 +275,10 @@ class PackageForm
                 Section::make('Penerbitan')
                     ->columnSpanFull()
                     ->schema([
+                        Toggle::make('is_published')
+                            ->label('Tampil di situs')
+                            ->default(true)
+                            ->helperText('Matikan untuk menyembunyikan paket tanpa menghapusnya. Waktu terbit tetap tersimpan.'),
                         DateTimePicker::make('published_at')
                             ->label('Waktu terbit')
                             ->seconds(false)

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Mentors\Tables;
 
+use App\Filament\Actions\VisibilityBulkActions;
 use App\Models\Mentor;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -44,6 +45,7 @@ class MentorsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...VisibilityBulkActions::make('pembimbing', 'is_active'),
                     DeleteBulkAction::make(),
                 ]),
             ])

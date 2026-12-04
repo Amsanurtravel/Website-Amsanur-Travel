@@ -5,7 +5,7 @@
             <li>
                 <a href="{{ $url }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 px-4 font-semibold text-white hover:bg-white/10" rel="noopener" target="_blank">
                     <x-site-icon :name="Str::lower($network)" class="size-4" />
-                    {{ $network }}
+                    {{ $network }}<span class="sr-only"> (membuka tab baru)</span>
                 </a>
             </li>
         @endforeach

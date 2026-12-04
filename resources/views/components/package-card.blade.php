@@ -15,15 +15,15 @@
             @endif
         </p>
         @if ($package->seats_left === 0)
-            <span class="rounded-full bg-slate-700 px-2.5 py-1 text-xs font-bold text-white">Penuh</span>
+            <span class="rounded-full bg-slate-700 px-2.5 py-1 text-sm font-bold text-white">Penuh</span>
         @elseif ($package->seats_left !== null)
-            <span class="rounded-full bg-brand-red px-2.5 py-1 text-xs font-bold text-white">Sisa {{ $package->seats_left }} kursi</span>
+            <span class="rounded-full bg-brand-red px-2.5 py-1 text-sm font-bold text-white">Sisa {{ $package->seats_left }} kursi</span>
         @endif
     </div>
 
     <div class="flex flex-1 flex-col p-5">
         @if ($package->program_label)
-            <p class="text-xs font-bold tracking-wide text-brand uppercase">{{ $package->program_label }}</p>
+            <p class="text-sm font-bold tracking-wide text-brand uppercase">{{ $package->program_label }}</p>
         @endif
 
         <{{ $headingLevel }} class="mt-1 font-serif text-xl leading-snug font-bold text-brand-dark">
@@ -62,17 +62,17 @@
             @endif
         </dl>
 
-        <div class="mt-auto flex items-end justify-between gap-3 border-t border-slate-100 pt-4">
+        <div class="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-slate-100 pt-4">
             @if ($lowest)
                 <p>
-                    <span class="block text-xs text-slate-500">Mulai</span>
+                    <span class="block text-sm text-slate-500">Mulai</span>
                     <span class="block text-xl font-bold text-brand-dark">{{ $package->money($lowest['amount']) }}</span>
-                    <span class="block text-xs text-slate-500">per orang, {{ Str::lower($lowest['note']) }}</span>
+                    <span class="block text-[0.9375rem] text-slate-500">per orang, {{ Str::lower($lowest['note']) }}</span>
                 </p>
             @else
                 <p class="text-sm text-slate-600">Harga: tanyakan ke tim kami</p>
             @endif
-            <span class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand" aria-hidden="true">Detail <x-site-icon name="arrow-right" class="size-4" /></span>
+            <span class="ml-auto inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand" aria-hidden="true">Detail <x-site-icon name="arrow-right" class="size-4" /></span>
         </div>
     </div>
 </article>

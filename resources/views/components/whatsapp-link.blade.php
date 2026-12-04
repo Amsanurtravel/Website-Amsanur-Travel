@@ -19,5 +19,6 @@
 @endphp
 
 @if ($number !== '')
-    <a href="{{ route('whatsapp', array_filter(['dari' => $source, 'paket' => $package?->slug])) }}" target="_blank" rel="nofollow noopener" {{ $attributes }}>{{ $slot }}</a>
+    {{-- Like the site's other new-tab links, it says so to screen readers. A caller's aria-label replaces this, so it must carry the note itself. --}}
+    <a href="{{ route('whatsapp', array_filter(['dari' => $source, 'paket' => $package?->slug])) }}" target="_blank" rel="nofollow noopener" {{ $attributes }}>{{ $slot }}<span class="sr-only"> (membuka tab baru)</span></a>
 @endif

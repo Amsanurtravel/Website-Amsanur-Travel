@@ -88,10 +88,12 @@
         </ol>
     </section>
 
-    <section class="mx-auto max-w-3xl px-4 pb-12" aria-labelledby="faq-haji">
-        <h2 id="faq-haji" class="font-serif text-3xl font-bold text-brand-dark">Tanya jawab haji khusus</h2>
-        <x-faq-list :items="$faqs" class="mt-6" />
-    </section>
+    @if ($faqs)
+        <section class="mx-auto max-w-3xl px-4 pb-12" aria-labelledby="faq-haji">
+            <h2 id="faq-haji" class="font-serif text-3xl font-bold text-brand-dark">Tanya jawab haji khusus</h2>
+            <x-faq-list :items="$faqs" class="mt-6" />
+        </section>
+    @endif
 
     <section class="bg-pattern text-white">
         <div class="mx-auto max-w-3xl px-4 py-14 text-center">

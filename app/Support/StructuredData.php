@@ -142,6 +142,10 @@ class StructuredData
      */
     public static function faq(array $items): array
     {
+        if (! $items) {
+            return [];
+        }
+
         return [
             '@context' => 'https://schema.org',
             '@type' => 'FAQPage',

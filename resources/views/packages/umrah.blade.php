@@ -29,32 +29,33 @@
 
     <div class="mx-auto max-w-6xl px-4 py-8">
         @if ($total > 0)
-            <div class="space-y-4">
+            {{-- One labelled group instead of a navigation landmark per filter row. --}}
+            <div class="space-y-4" role="group" aria-label="Saring dan urutkan jadwal">
                 @if ($months->count() > 1)
-                    <nav aria-label="Filter bulan keberangkatan" class="flex flex-wrap gap-2">
+                    <div role="group" aria-label="Bulan keberangkatan" class="flex flex-wrap gap-2">
                         <a href="{{ $link(['bulan' => null]) }}" @class([$chip, $on => ! $filters['bulan'], $off => (bool) $filters['bulan']]) @if (! $filters['bulan']) aria-current="true" @endif>Semua bulan</a>
                         @foreach ($months as $value => $label)
                             <a href="{{ $link(['bulan' => $value]) }}" @class([$chip, $on => $filters['bulan'] === $value, $off => $filters['bulan'] !== $value]) @if ($filters['bulan'] === $value) aria-current="true" @endif>{{ $label }}</a>
                         @endforeach
-                    </nav>
+                    </div>
                 @endif
 
                 @if ($stars->isNotEmpty())
-                    <nav aria-label="Filter bintang hotel Makkah" class="flex flex-wrap gap-2">
+                    <div role="group" aria-label="Bintang hotel Makkah" class="flex flex-wrap gap-2">
                         <a href="{{ $link(['bintang' => null]) }}" @class([$chip, $on => ! $filters['bintang'], $off => (bool) $filters['bintang']]) @if (! $filters['bintang']) aria-current="true" @endif>Semua hotel</a>
                         @foreach ($stars as $value)
                             <a href="{{ $link(['bintang' => $value]) }}" @class([$chip, $on => $filters['bintang'] === $value, $off => $filters['bintang'] !== $value]) @if ($filters['bintang'] === $value) aria-current="true" @endif>Hotel bintang {{ $value }}</a>
                         @endforeach
-                    </nav>
+                    </div>
                 @endif
 
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <p class="text-sm text-slate-600" role="status">{{ $packages->count() }} dari {{ $total }} jadwal</p>
-                    <nav aria-label="Urutkan" class="flex flex-wrap items-center gap-2 text-sm">
+                    <p class="text-sm text-slate-600">{{ $packages->count() }} dari {{ $total }} jadwal</p>
+                    <div role="group" aria-label="Urutkan" class="flex flex-wrap items-center gap-2 text-sm">
                         <span class="text-slate-600">Urutkan:</span>
                         <a href="{{ $link(['urut' => 'tanggal']) }}" @class([$chip, $on => $filters['urut'] === 'tanggal', $off => $filters['urut'] !== 'tanggal']) @if ($filters['urut'] === 'tanggal') aria-current="true" @endif>Tanggal terdekat</a>
                         <a href="{{ $link(['urut' => 'harga']) }}" @class([$chip, $on => $filters['urut'] === 'harga', $off => $filters['urut'] !== 'harga']) @if ($filters['urut'] === 'harga') aria-current="true" @endif>Harga termurah</a>
-                    </nav>
+                    </div>
                 </div>
             </div>
         @endif
@@ -63,7 +64,7 @@
             <div class="mt-8 rounded-2xl bg-cream p-6 text-slate-700">
                 @if ($filtered)
                     <p>Tidak ada jadwal yang cocok dengan pilihan ini.</p>
-                    <a href="{{ route('umrah.index') }}" class="mt-3 inline-flex items-center gap-1 py-2 font-semibold text-brand hover:underline">Tampilkan semua jadwal <x-site-icon name="arrow-right" class="size-4" /></a>
+                    <a href="{{ route('umrah.index') }}" class="mt-3 inline-flex min-h-11 items-center gap-1 font-semibold text-brand hover:underline">Tampilkan semua jadwal <x-site-icon name="arrow-right" class="size-4" /></a>
                 @else
                     <p>Jadwal umroh berikutnya sedang disiapkan. Tanyakan jadwal terbaru lewat WhatsApp.</p>
                     <x-whatsapp-link class="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-wa px-6 font-semibold text-white hover:bg-wa-dark"><x-site-icon name="whatsapp" /> Tanya jadwal</x-whatsapp-link>

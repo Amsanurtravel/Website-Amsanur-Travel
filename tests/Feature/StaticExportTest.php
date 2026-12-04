@@ -51,7 +51,7 @@ class StaticExportTest extends TestCase
             $this->assertFileExists("{$this->folder}/{$page}.html");
         }
 
-        foreach (['favicon.ico', 'apple-touch-icon.png', 'images/og-amsa-nur.jpg', 'images/amsa-nur-logo.png', 'images/jemaah/ziarah-madinah-480.webp'] as $file) {
+        foreach (['favicon.ico', 'apple-touch-icon.png', 'images/og-amsa-nur.jpg', 'images/amsa-nur-logo.png'] as $file) {
             $this->assertFileEquals(public_path($file), "{$this->folder}/{$file}");
         }
 

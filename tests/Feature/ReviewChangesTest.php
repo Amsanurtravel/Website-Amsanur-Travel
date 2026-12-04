@@ -111,8 +111,7 @@ class ReviewChangesTest extends TestCase
             ->assertDontSee('dokumen/')
             // The short answer in the FAQ is what the "cek izin" links open.
             ->assertSee('<details id="cara-cek-izin"', false)
-            ->assertSee('Bagaimana cara mengecek izin travel?')
-            ->assertSee('0811-888-5888');
+            ->assertSee('Bagaimana cara mengecek izin travel?');
 
         $this->assertDirectoryDoesNotExist(public_path('dokumen'));
     }

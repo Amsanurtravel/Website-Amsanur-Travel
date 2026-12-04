@@ -8,6 +8,7 @@ use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -73,12 +74,22 @@ class ArticleForm
                             ->maxLength(255)
                             ->required(fn (Get $get): bool => filled($get('cover_path')))
                             ->helperText('Jelaskan isi gambar dalam satu kalimat, untuk pembaca layar dan Google.'),
+                        TextInput::make('cover_credit')
+                            ->label('Keterangan sumber foto (opsional)')
+                            ->maxLength(150)
+                            ->placeholder('mis. Foto ilustrasi: Nama fotografer/Unsplash')
+                            ->helperText('Tampil kecil di bawah gambar di halaman artikel. Isi bila foto diambil dari situs foto gratis seperti Unsplash, supaya pembaca tahu foto itu bukan dokumentasi jemaah Amsa Nur.'),
                     ]),
 
                 Section::make('Penerbitan')
                     ->columnSpanFull()
                     ->columns(2)
                     ->schema([
+                        Toggle::make('is_published')
+                            ->label('Tampil di situs')
+                            ->default(true)
+                            ->columnSpanFull()
+                            ->helperText('Matikan untuk menyembunyikan artikel tanpa menghapusnya. Tanggal terbit tetap tersimpan, jadi artikel tidak dianggap baru saat ditampilkan lagi.'),
                         Select::make('category_id')
                             ->label('Kategori')
                             ->relationship('category', 'name')

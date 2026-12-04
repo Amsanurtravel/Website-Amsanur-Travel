@@ -140,21 +140,11 @@
             @endif
         </section>
 
-        <section aria-labelledby="waspada" class="rounded-2xl border border-brand-red/30 bg-red-50 p-6">
-            <h2 id="waspada" class="flex items-center gap-2 font-serif text-2xl font-bold text-brand-dark"><x-site-icon name="warning" class="size-6 text-brand-red" /> Waspada penipuan</h2>
-            <p class="mt-3 text-slate-700">Empat tips dari Kementerian Haji dan Umrah sebelum memilih travel:</p>
-            <ol class="mt-3 space-y-2 leading-relaxed text-slate-700">
-                <li class="flex gap-3"><span class="font-bold text-brand-red">1.</span> <span><strong>Cek legalitas</strong>: izin dan akreditasi travel lewat aplikasi SatuHaji.</span></li>
-                <li class="flex gap-3"><span class="font-bold text-brand-red">2.</span> <span><strong>Periksa reputasi</strong>: rekam jejak dan pengalaman jemaah sebelumnya.</span></li>
-                <li class="flex gap-3"><span class="font-bold text-brand-red">3.</span> <span><strong>Teliti dokumen dan biaya</strong>: perjanjian tertulis, rincian harga, dan waspadai harga yang tidak wajar.</span></li>
-                <li class="flex gap-3"><span class="font-bold text-brand-red">4.</span> <span><strong>Pilih layanan yang standar</strong>: jadwal, maskapai, hotel, dan visa yang jelas.</span></li>
-            </ol>
-            <p class="mt-4 text-sm leading-relaxed text-slate-700">Menemukan kejanggalan? Jangan membayar dulu. Tanyakan ke nomor resmi kami, atau laporkan ke hotline pengaduan Kemenhaj <strong>{{ $site['complaints']['hotline'] }}</strong> dan <a href="mailto:{{ $site['complaints']['email'] }}" class="font-semibold text-brand underline">{{ $site['complaints']['email'] }}</a>.</p>
-        </section>
-
-        <section aria-labelledby="faq-legal">
-            <h2 id="faq-legal" class="font-serif text-2xl font-bold text-brand-dark">Tanya jawab</h2>
-            <x-faq-list :items="$faqs" class="mt-5" />
-        </section>
+        @if ($faqs)
+            <section aria-labelledby="faq-legal">
+                <h2 id="faq-legal" class="font-serif text-2xl font-bold text-brand-dark">Tanya jawab</h2>
+                <x-faq-list :items="$faqs" class="mt-5" />
+            </section>
+        @endif
     </div>
 </x-layouts.site>

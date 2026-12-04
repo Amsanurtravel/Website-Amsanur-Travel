@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Testimonials\Tables;
 
+use App\Filament\Actions\VisibilityBulkActions;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -41,6 +42,7 @@ class TestimonialsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...VisibilityBulkActions::make('testimoni'),
                     DeleteBulkAction::make(),
                 ]),
             ])

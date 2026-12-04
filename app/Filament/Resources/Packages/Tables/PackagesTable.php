@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Packages\Tables;
 
+use App\Filament\Actions\VisibilityBulkActions;
 use App\Filament\Resources\Packages\PackageResource;
 use App\Models\Package;
 use Filament\Actions\Action;
@@ -57,6 +58,7 @@ class PackagesTable
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'published' => 'Terbit',
                         'scheduled' => 'Terjadwal',
+                        'hidden' => 'Disembunyikan',
                         'departed' => 'Sudah berangkat',
                         default => 'Draf',
                     })
@@ -81,11 +83,13 @@ class PackagesTable
                         'draft' => 'Draf',
                         'scheduled' => 'Terjadwal',
                         'published' => 'Terbit',
+                        'hidden' => 'Disembunyikan',
                     ])
                     ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
-                        'draft' => $query->whereNull('published_at'),
-                        'scheduled' => $query->where('published_at', '>', now()),
+                        'draft' => $query->where('is_published', true)->whereNull('published_at'),
+                        'scheduled' => $query->where('is_published', true)->where('published_at', '>', now()),
                         'published' => $query->published(),
+                        'hidden' => $query->where('is_published', false),
                         default => $query,
                     }),
                 SelectFilter::make('departure')
@@ -127,6 +131,7 @@ class PackagesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...VisibilityBulkActions::make('paket'),
                     DeleteBulkAction::make(),
                 ]),
             ])

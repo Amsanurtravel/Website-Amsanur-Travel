@@ -2,10 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\Setting;
-use Illuminate\Support\Facades\Cache;
-use Throwable;
-
 /**
  * Contact details the client edits in the admin panel ("Pengaturan kontak").
  *
@@ -17,8 +13,6 @@ use Throwable;
 class ContactSettings
 {
     private const KEY = 'contact';
-
-    private const CACHE_KEY = 'settings.contact';
 
     /**
      * Form field => config path.
@@ -45,11 +39,7 @@ class ContactSettings
 
     public static function apply(): void
     {
-        try {
-            $saved = Cache::rememberForever(self::CACHE_KEY, fn () => Setting::find(self::KEY)?->value ?? []);
-        } catch (Throwable) {
-            return; // Before the first migration.
-        }
+        $saved = Settings::get(self::KEY);
 
         if (! $saved) {
             return;
@@ -106,8 +96,7 @@ class ContactSettings
 
     public static function save(array $state): void
     {
-        Setting::updateOrCreate(['key' => self::KEY], ['value' => $state]);
-        Cache::forget(self::CACHE_KEY);
+        Settings::put(self::KEY, $state);
         self::apply();
     }
 

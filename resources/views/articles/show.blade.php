@@ -45,7 +45,17 @@
 
         {{-- The cover is usually the largest element on screen, so it loads eagerly and with priority. --}}
         @if ($article->coverUrl())
-            <img src="{{ $article->coverUrl() }}" alt="{{ $article->cover_alt }}" width="{{ $article->cover_width }}" height="{{ $article->cover_height }}" fetchpriority="high" decoding="async" class="mt-6 h-auto w-full rounded-xl object-cover">
+            <figure class="mt-6">
+                <img
+                    src="{{ $article->coverUrl(1600) }}"
+                    @if ($srcset = $article->coverSrcset()) srcset="{{ $srcset }}" sizes="(min-width: 768px) 736px, calc(100vw - 2rem)" @endif
+                    alt="{{ $article->cover_alt }}" width="{{ $article->cover_width }}" height="{{ $article->cover_height }}" fetchpriority="high" decoding="async"
+                    class="h-auto w-full rounded-xl bg-cream object-cover"
+                >
+                @if ($article->cover_credit)
+                    <figcaption class="mt-2 text-sm text-slate-500">{{ $article->cover_credit }}</figcaption>
+                @endif
+            </figure>
         @endif
 
         <div class="article-body mt-8">{!! $article->body_html !!}</div>

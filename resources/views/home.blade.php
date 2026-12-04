@@ -1,6 +1,7 @@
 @php
     $next = $umrah->first();
     $permits = config('site.permits');
+    $slides = $hero['slides'];
 @endphp
 
 <x-layouts.site
@@ -9,13 +10,34 @@
     :canonical="route('home')"
     :schema="$schema"
 >
-    {{-- Hero: name and WhatsApp on the first phone screen. The licences sit in the top bar above it. --}}
-    <section class="bg-pattern text-white">
-        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:py-16 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+    {{--
+        Hero: name and WhatsApp on the first phone screen. The licences sit in the top bar above it.
+        Text and background photos come from Pengaturan > Beranda. The photos are decorative (alt=""),
+        darkened so the white text keeps its contrast, and only the first loads with the page.
+    --}}
+    <section @class(['relative isolate overflow-hidden text-white', 'bg-pattern' => ! $slides, 'bg-brand-dark' => $slides]) @if ($slides) data-hero @endif>
+        @if ($slides)
+            <div class="absolute inset-0 -z-10" aria-hidden="true">
+                @foreach ($slides as $slide)
+                    <img
+                        @if ($loop->first) src="{{ $slide['src'] }}" srcset="{{ $slide['srcset'] }}" fetchpriority="high" @else data-src="{{ $slide['src'] }}" data-srcset="{{ $slide['srcset'] }}" @endif
+                        sizes="100vw"
+                        alt=""
+                        decoding="async"
+                        @class(['hero-slide absolute inset-0 size-full object-cover', 'is-active' => $loop->first])
+                    >
+                @endforeach
+                <div class="absolute inset-0 bg-brand-dark/75 lg:bg-transparent lg:bg-linear-to-r lg:from-brand-dark/95 lg:via-brand-dark/80 lg:to-brand-dark/40"></div>
+            </div>
+        @endif
+
+        <div @class(['mx-auto grid max-w-6xl gap-8 px-4 pt-10 md:py-16 lg:grid-cols-[1.25fr_1fr] lg:items-center [&>*]:min-w-0', 'pb-20' => count($slides) > 1, 'pb-10' => count($slides) < 2])>
             <div>
-                <p class="text-sm font-semibold tracking-wide text-gold-light uppercase">Umroh &amp; Haji Khusus</p>
-                <h1 class="mt-3 font-serif text-4xl leading-tight font-bold md:text-5xl">Beribadah ke Tanah Suci dengan tenang bersama Amsa Nur</h1>
-                <p class="mt-4 max-w-xl text-lg leading-relaxed text-slate-200">{{ config('site.tagline') }}</p>
+                @if ($hero['eyebrow'])
+                    <p class="text-sm font-semibold tracking-wide text-gold-light uppercase">{{ $hero['eyebrow'] }}</p>
+                @endif
+                <h1 @class(['font-serif text-4xl leading-tight font-bold md:text-5xl', 'mt-3' => $hero['eyebrow']])>{{ $hero['heading'] }}</h1>
+                <p class="mt-4 max-w-xl text-lg leading-relaxed text-slate-200">{{ $hero['subheading'] }}</p>
 
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                     <a href="{{ route('umrah.index') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gold-light px-6 font-semibold text-brand-dark hover:bg-white">
@@ -28,7 +50,7 @@
             </div>
 
             @if ($next)
-                <a href="{{ route('packages.show', $next) }}" class="group block rounded-t-[999px] rounded-b-3xl border border-gold-light/40 bg-white/5 px-6 pt-16 pb-6 text-center hover:bg-white/10">
+                <a href="{{ route('packages.show', $next) }}" @class(['group block rounded-t-[999px] rounded-b-3xl border border-gold-light/40 px-6 pt-16 pb-6 text-center', 'bg-white/5 hover:bg-white/10' => ! $slides, 'bg-brand-dark/85 hover:bg-brand-dark/95' => $slides])>
                     <span class="text-sm font-semibold tracking-wide text-gold-light uppercase">Keberangkatan terdekat</span>
                     <span class="mt-3 block font-serif text-3xl font-bold">{{ $next->departure_date?->translatedFormat('j F Y') ?? $next->departure_note }}</span>
                     {{-- Most names already say "12 Hari"; only add the duration when they don't. --}}
@@ -42,6 +64,15 @@
                 </a>
             @endif
         </div>
+
+        @if (count($slides) > 1)
+            {{-- Moving content needs a way to stop it (WCAG 2.2.2). Shown by the script; reduced-motion visitors start paused. --}}
+            <button type="button" data-hero-toggle hidden class="absolute bottom-4 left-4 inline-flex size-11 items-center justify-center rounded-full bg-brand-dark/80 text-white ring-1 ring-white/40 hover:bg-brand-dark" aria-label="Jeda pergantian foto">
+                <x-site-icon name="pause" class="hero-pause size-5" />
+                <x-site-icon name="play" class="hero-play size-5" />
+            </button>
+            <script>(()=>{const h=document.querySelector('[data-hero]'),s=[...h.querySelectorAll('.hero-slide')],b=h.querySelector('[data-hero-toggle]');let i=0,t,p=matchMedia('(prefers-reduced-motion: reduce)').matches;const next=()=>{const n=(i+1)%s.length;if(!s[n].complete||!s[n].naturalWidth)return;s[i].classList.remove('is-active');s[n].classList.add('is-active');i=n},run=()=>{clearInterval(t);if(!p&&!document.hidden)t=setInterval(next,6000)},set=v=>{p=v;b.classList.toggle('is-paused',p);b.setAttribute('aria-label',p?'Putar pergantian foto':'Jeda pergantian foto');run()};addEventListener('load',()=>{s.forEach(e=>{if(e.dataset.src){e.srcset=e.dataset.srcset;e.src=e.dataset.src}});b.hidden=false;set(p)});b.addEventListener('click',()=>set(!p));document.addEventListener('visibilitychange',run)})()</script>
+        @endif
     </section>
 
     {{-- Upcoming umrah departures --}}
@@ -154,18 +185,18 @@
         </section>
     @endif
 
-    @if (config('site.gallery'))
+    @if ($gallery->isNotEmpty())
         <section class="mx-auto max-w-6xl px-4 pb-12 md:pb-16" aria-labelledby="dokumentasi">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <p class="text-sm font-semibold tracking-wide text-gold-dark uppercase">Dokumentasi</p>
                     <h2 id="dokumentasi" class="mt-1 font-serif text-3xl font-bold text-brand-dark">Bersama jemaah Amsa Nur</h2>
                 </div>
-                @if (count(config('site.gallery')) > 4)
-                    <a href="{{ route('about') }}#dokumentasi" class="inline-flex min-h-11 items-center gap-1 font-semibold text-brand hover:underline">Foto lainnya <x-site-icon name="arrow-right" class="size-4" /></a>
+                @if ($galleryCount > $gallery->count())
+                    <a href="{{ route('gallery') }}" class="inline-flex min-h-11 items-center gap-1 font-semibold text-brand hover:underline">Semua {{ $galleryCount }} foto <x-site-icon name="arrow-right" class="size-4" /></a>
                 @endif
             </div>
-            <x-jemaah-gallery :limit="4" class="mt-8 md:grid-cols-4" />
+            <x-jemaah-gallery :photos="$gallery" class="mt-8 md:grid-cols-4" />
         </section>
     @endif
 
@@ -210,7 +241,7 @@
                 @endforeach
             </ul>
             @if (config('site.reviews_url'))
-                <a href="{{ config('site.reviews_url') }}" class="mt-6 inline-flex min-h-11 items-center gap-1 font-semibold text-brand hover:underline" rel="noopener" target="_blank">Baca ulasan di Google <x-site-icon name="external" class="size-4" /></a>
+                <a href="{{ config('site.reviews_url') }}" class="mt-6 inline-flex min-h-11 items-center gap-1 font-semibold text-brand hover:underline" rel="noopener" target="_blank">Baca ulasan di Google <x-site-icon name="external" class="size-4" /><span class="sr-only">(membuka tab baru)</span></a>
             @endif
         </section>
     @endif
@@ -232,17 +263,19 @@
         </section>
     @endif
 
-    <section class="mx-auto max-w-3xl px-4 py-12 md:py-16" aria-labelledby="faq">
-        <p class="text-sm font-semibold tracking-wide text-gold-dark uppercase">Tanya jawab</p>
-        <h2 id="faq" class="mt-1 font-serif text-3xl font-bold text-brand-dark">Pertanyaan yang sering diajukan</h2>
-        <x-faq-list :items="$faqs" class="mt-8" />
-    </section>
+    @if ($faqs)
+        <section class="mx-auto max-w-3xl px-4 py-12 md:py-16" aria-labelledby="faq">
+            <p class="text-sm font-semibold tracking-wide text-gold-dark uppercase">Tanya jawab</p>
+            <h2 id="faq" class="mt-1 font-serif text-3xl font-bold text-brand-dark">Pertanyaan yang sering diajukan</h2>
+            <x-faq-list :items="$faqs" class="mt-8" />
+        </section>
+    @endif
 
     <section class="bg-pattern text-white" aria-labelledby="ajakan">
         <div class="mx-auto max-w-3xl px-4 py-14 text-center">
             <h2 id="ajakan" class="font-serif text-3xl font-bold">Siap merencanakan ibadah Anda?</h2>
             <p class="mt-3 text-slate-200">Tanyakan jadwal, kamar, dan dokumen yang perlu disiapkan. Tim kami menjawab lewat WhatsApp.</p>
-            <x-whatsapp-link class="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-wa px-8 font-semibold text-white hover:bg-wa-dark">
+            <x-whatsapp-link class="mt-8 inline-flex min-h-12 max-w-full items-center justify-center gap-2 rounded-full bg-wa px-8 font-semibold [overflow-wrap:anywhere] text-white hover:bg-wa-dark">
                 <x-site-icon name="whatsapp" /> Chat WhatsApp {{ config('site.phone') }}
             </x-whatsapp-link>
         </div>
