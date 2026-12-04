@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Testimonials\Schemas;
 
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -40,6 +41,30 @@ class TestimonialForm
                             ->rows(4)
                             ->maxLength(600)
                             ->columnSpanFull(),
+                    ]),
+
+                Section::make('Foto jemaah (opsional)')
+                    ->columnSpanFull()
+                    ->schema([
+                        FileUpload::make('photo_path')
+                            ->label('Foto')
+                            ->image()
+                            ->avatar()
+                            // JPEG, PNG or WebP only: an SVG could carry a script on the site's own domain.
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->disk('public')
+                            ->directory('testimonials')
+                            ->visibility('public')
+                            ->maxSize(10240)
+                            ->imageAspectRatio('1:1')
+                            ->automaticallyCropImagesToAspectRatio()
+                            ->imageEditor()
+                            ->imageEditorAspectRatioOptions(['1:1'])
+                            ->automaticallyResizeImagesMode('cover')
+                            ->automaticallyResizeImagesToWidth('400')
+                            ->automaticallyResizeImagesToHeight('400')
+                            ->automaticallyUpscaleImagesWhenResizing(false)
+                            ->helperText('Foto wajah, dipotong otomatis menjadi persegi. Pasang hanya dengan izin jemaah. Tanpa foto, inisial nama yang tampil.'),
                     ]),
 
                 Section::make('Penerbitan')

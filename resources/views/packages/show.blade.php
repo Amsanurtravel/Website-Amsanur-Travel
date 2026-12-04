@@ -19,6 +19,7 @@
     :canonical="route('packages.show', $package)"
     :noindex="$departed"
     :schema="$schema"
+    :image="$package->bannerUrl()"
     :floating-whatsapp="false"
     :package="$departed ? null : $package"
 >
@@ -70,6 +71,11 @@
 
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-8 lg:grid-cols-[1fr_22rem] lg:items-start">
         <div class="min-w-0 space-y-10">
+            {{-- Optional photo from the admin: a picture only, the facts are in the text around it. --}}
+            @if ($package->bannerUrl())
+                <img src="{{ $package->bannerUrl() }}" alt="{{ $package->banner_alt }}" width="{{ $package->banner_width ?? 1600 }}" height="{{ $package->banner_height ?? 900 }}" fetchpriority="high" decoding="async" class="aspect-video w-full rounded-2xl bg-cream object-cover">
+            @endif
+
             @if ($package->summary)
                 <p class="text-lg leading-relaxed text-slate-700">{{ $package->summary }}</p>
             @endif

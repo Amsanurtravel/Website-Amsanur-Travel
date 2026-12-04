@@ -190,13 +190,20 @@
             <ul class="mt-8 grid gap-6 md:grid-cols-3">
                 @foreach ($testimonials as $testimonial)
                     <li>
-                        <figure class="h-full rounded-2xl border border-slate-200 p-6">
+                        <figure class="flex h-full flex-col rounded-2xl border border-slate-200 p-6">
                             <blockquote class="leading-relaxed text-slate-700">&ldquo;{{ $testimonial->quote }}&rdquo;</blockquote>
-                            <figcaption class="mt-4 text-sm">
-                                <span class="font-semibold text-brand-dark">{{ $testimonial->name }}</span>
-                                @if ($testimonial->city || $testimonial->trip)
-                                    <span class="block text-slate-500">{{ collect([$testimonial->city, $testimonial->trip])->filter()->implode(' · ') }}</span>
+                            <figcaption class="mt-auto flex items-center gap-3 pt-4 text-sm">
+                                @if ($testimonial->photoUrl())
+                                    <img src="{{ $testimonial->photoUrl() }}" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-12 shrink-0 rounded-full bg-cream object-cover">
+                                @else
+                                    <span class="grid size-12 shrink-0 place-items-center rounded-full bg-cream font-semibold text-brand-dark" aria-hidden="true">{{ $testimonial->initials() }}</span>
                                 @endif
+                                <span>
+                                    <span class="font-semibold text-brand-dark">{{ $testimonial->name }}</span>
+                                    @if ($testimonial->city || $testimonial->trip)
+                                        <span class="block text-slate-500">{{ collect([$testimonial->city, $testimonial->trip])->filter()->implode(' · ') }}</span>
+                                    @endif
+                                </span>
                             </figcaption>
                         </figure>
                     </li>

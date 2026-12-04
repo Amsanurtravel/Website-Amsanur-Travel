@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 #[Fillable([
@@ -20,6 +21,10 @@ use Illuminate\Support\Str;
     'slug',
     'program_label',
     'summary',
+    'banner_path',
+    'banner_alt',
+    'banner_width',
+    'banner_height',
     'departure_date',
     'departure_note',
     'duration_days',
@@ -143,6 +148,47 @@ class Package extends Model
                 $package->slug = $package->uniqueSlugFor($package->slug_basis);
             }
         });
+
+        // A replaced or removed banner is deleted too, unless a duplicated package still uses it.
+        static::updated(function (Package $package) {
+            if ($package->wasChanged('banner_path')) {
+                static::deleteUnusedBanner($package->getOriginal('banner_path'));
+            }
+        });
+
+        static::deleted(fn (Package $package) => static::deleteUnusedBanner($package->banner_path));
+    }
+
+    private static function deleteUnusedBanner(?string $path): void
+    {
+        if (filled($path) && ! static::query()->where('banner_path', $path)->exists()) {
+            Storage::disk('public')->delete($path);
+        }
+    }
+
+    /**
+     * Assigning a banner also records its pixel size, so the page can reserve
+     * the space and avoid layout shift.
+     */
+    protected function bannerPath(): Attribute
+    {
+        return Attribute::set(function (?string $value) {
+            if ($value === null) {
+                return ['banner_path' => null, 'banner_width' => null, 'banner_height' => null];
+            }
+
+            $disk = Storage::disk('public');
+            $size = $disk->exists($value) ? @getimagesize($disk->path($value)) : false;
+
+            return $size === false
+                ? ['banner_path' => $value]
+                : ['banner_path' => $value, 'banner_width' => $size[0], 'banner_height' => $size[1]];
+        });
+    }
+
+    public function bannerUrl(): ?string
+    {
+        return $this->banner_path ? Storage::disk('public')->url($this->banner_path) : null;
     }
 
     public function getRouteKeyName(): string

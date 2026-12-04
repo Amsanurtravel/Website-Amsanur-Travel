@@ -7,6 +7,7 @@ use App\Support\WhatsApp;
 use Closure;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -51,6 +52,38 @@ class PackageForm
                             ->rows(2)
                             ->maxLength(300)
                             ->helperText('Tampil di kartu paket dan dipakai Google.'),
+                    ]),
+
+                Section::make('Banner (opsional)')
+                    ->columnSpanFull()
+                    ->description('Satu foto mendatar di atas halaman paket. Boleh dikosongkan.')
+                    ->collapsible()
+                    ->schema([
+                        FileUpload::make('banner_path')
+                            ->label('Foto banner')
+                            ->image()
+                            // JPEG, PNG or WebP only: an SVG could carry a script on the site's own domain.
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->disk('public')
+                            ->directory('packages')
+                            ->visibility('public')
+                            ->maxSize(10240)
+                            // Always 16:9, cropped in the browser; the editor lets the admin pick the part to keep.
+                            ->imageAspectRatio('16:9')
+                            ->automaticallyCropImagesToAspectRatio()
+                            ->imageEditor()
+                            ->imageEditorAspectRatioOptions(['16:9'])
+                            ->automaticallyResizeImagesMode('cover')
+                            ->automaticallyResizeImagesToWidth('1600')
+                            ->automaticallyResizeImagesToHeight('900')
+                            ->automaticallyUpscaleImagesWhenResizing(false)
+                            ->live()
+                            ->helperText('Foto kegiatan jemaah atau fasilitas (hotel, pesawat, suasana Masjidil Haram), tanpa tulisan. Harga, tanggal, dan durasi sudah tampil di halaman, jadi tidak perlu ditulis di gambar. Dipotong otomatis ke 16:9; klik ikon pensil untuk memilih bagian yang ditampilkan. JPG, PNG, atau WebP, maks. 10 MB.'),
+                        TextInput::make('banner_alt')
+                            ->label('Keterangan foto')
+                            ->maxLength(200)
+                            ->required(fn (Get $get): bool => filled($get('banner_path')))
+                            ->helperText('Satu kalimat tentang isi foto, mis. "Jemaah Amsa Nur di pelataran Masjid Nabawi". Untuk pembaca layar dan Google.'),
                     ]),
 
                 Section::make('Jadwal')
