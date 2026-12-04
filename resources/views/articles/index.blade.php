@@ -17,9 +17,12 @@
     :description="$page > 1 ? 'Halaman '.$page.'. '.$intro : $intro"
     :canonical="$canonical"
     :noindex="$articles->isEmpty()"
+    :schema="$schema"
 >
     <div class="mx-auto max-w-5xl px-4 py-8 md:py-12">
-        <h1 class="text-3xl font-bold text-brand-dark md:text-4xl">{{ $heading }}</h1>
+        <x-breadcrumbs :trail="$trail" />
+
+        <h1 class="mt-4 text-3xl font-bold text-brand-dark md:text-4xl">{{ $heading }}</h1>
         <p class="mt-2 max-w-2xl text-slate-600">{{ $intro }}</p>
 
         @if ($categories->isNotEmpty())

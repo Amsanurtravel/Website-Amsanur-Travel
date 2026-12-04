@@ -29,6 +29,8 @@ class ArticleController extends Controller
             'category' => null,
             'categories' => $this->categories(),
             'canonical' => $this->canonical($articles, route('articles.index')),
+            'trail' => [['Beranda', route('home')]],
+            'schema' => [StructuredData::breadcrumbs([['Beranda', route('home')], ['Artikel', route('articles.index')]])],
         ]);
     }
 
@@ -49,6 +51,8 @@ class ArticleController extends Controller
             'category' => $category,
             'categories' => $this->categories(),
             'canonical' => $this->canonical($articles, route('articles.category', $category)),
+            'trail' => [['Beranda', route('home')], ['Artikel', route('articles.index')]],
+            'schema' => [StructuredData::breadcrumbs([['Beranda', route('home')], ['Artikel', route('articles.index')], [$category->name, route('articles.category', $category)]])],
         ]);
     }
 
