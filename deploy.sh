@@ -6,6 +6,7 @@
 #   ~/domains/amsanurtravel.com/laravel      this repository (.env and the SQLite database live here)
 #   ~/domains/amsanurtravel.com/public_html  symlink to laravel/public
 set -euo pipefail
+export PATH="/usr/local/bin:/usr/bin:/bin:${PATH:-}"
 cd "$(dirname "$0")"
 
 PHP="${PHP_BIN:-php}"
