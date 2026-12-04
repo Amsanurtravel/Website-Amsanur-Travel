@@ -58,7 +58,7 @@ class PackageResource extends Resource
         return [
             'index' => ListPackages::route('/'),
             'create' => CreatePackage::route('/create'),
-            'edit' => EditPackage::route('/{record}/edit'),
+            'edit' => EditPackage::route('/{record:id}/edit'),
         ];
     }
 }

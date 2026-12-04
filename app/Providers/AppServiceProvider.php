@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\ContactSettings;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        ContactSettings::apply();
+
         // Canonical links, the sitemap and JSON-LD always use APP_URL in production,
         // even when the site is reached through www, http, the server IP or a proxy.
         if ($this->app->isProduction()) {

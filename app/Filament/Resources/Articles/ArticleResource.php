@@ -58,7 +58,7 @@ class ArticleResource extends Resource
         return [
             'index' => ListArticles::route('/'),
             'create' => CreateArticle::route('/create'),
-            'edit' => EditArticle::route('/{record}/edit'),
+            'edit' => EditArticle::route('/{record:id}/edit'),
         ];
     }
 }
