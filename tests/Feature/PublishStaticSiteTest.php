@@ -91,6 +91,13 @@ class PublishStaticSiteTest extends TestCase
         $this->publish(['--branch' => 'main'])->assertFailed();
     }
 
+    public function test_it_refuses_while_the_live_site_runs_laravel(): void
+    {
+        $this->artisan('site:publish', ['--remote' => $this->remote, '--skip-build' => true])->assertFailed();
+
+        $this->assertSame('', trim(Process::run(['git', '--git-dir', $this->remote, 'branch', '--list'])->output()));
+    }
+
     private function forceDelete(string $folder): void
     {
         if (! is_dir($folder)) {
@@ -109,7 +116,7 @@ class PublishStaticSiteTest extends TestCase
      */
     private function publish(array $options = []): PendingCommand
     {
-        return $this->artisan('site:publish', ['--url' => 'https://situs.test', '--remote' => $this->remote, '--skip-build' => true] + $options);
+        return $this->artisan('site:publish', ['--url' => 'https://situs.test', '--remote' => $this->remote, '--skip-build' => true, '--static-hosting' => true] + $options);
     }
 
     /**

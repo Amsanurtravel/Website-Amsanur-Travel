@@ -22,12 +22,21 @@ class PublishStaticSite extends Command
         {--remote= : Repositori GitHub tujuan (bawaan: SITE_PUBLISH_REMOTE)}
         {--branch=hostinger : Branch yang ditarik Hostinger}
         {--noindex : Terbitkan tanpa izin Google mengindeks}
-        {--skip-build : Lewati npm run build}';
+        {--skip-build : Lewati npm run build}
+        {--static-hosting : Konfirmasi bahwa situs live memang statis lagi}';
 
     protected $description = 'Bangun, ekspor, dan kirim situs statis ke branch yang dideploy Hostinger';
 
     public function handle(Filesystem $filesystem): int
     {
+        // Since 4 December 2026 the live site runs Laravel; public_html links to laravel/public, and an
+        // old Hostinger Git deployment of the "hostinger" branch would write static files into it.
+        if (! $this->option('static-hosting')) {
+            $this->error('Situs live sekarang Laravel di Hostinger Premium; cukup git push ke main (lihat README). Tambahkan --static-hosting hanya bila situs kembali ke salinan statis.');
+
+            return self::FAILURE;
+        }
+
         $url = (string) ($this->option('url') ?: config('site.live_url'));
         $remote = (string) ($this->option('remote') ?: config('site.publish_remote'));
         $branch = (string) $this->option('branch');

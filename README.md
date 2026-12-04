@@ -39,13 +39,22 @@ Vercel menayangkan versi baru otomatis setelah `git push`.
 
 ## Situs live (amsanurtravel.com)
 
-Situs live adalah salinan statis di Hostinger. Hostinger menarik branch `hostinger` otomatis lewat fitur Deploy yang terhubung ke GitHub (bukan menu Tingkat lanjut > GIT), jadi menerbitkan perubahan cukup satu perintah:
+Sejak 4 Desember 2026 situs live adalah aplikasi Laravel ini di Hostinger Premium, lengkap dengan admin di <https://amsanurtravel.com/admin>. Isi (paket, artikel, testimoni) diubah langsung di admin online, dan database-nya ada di server.
+
+Susunan di server:
+
+- `~/domains/amsanurtravel.com/laravel`: repositori ini, dengan `.env` (dari `.env.hostinger.example`) dan `database/database.sqlite`.
+- `~/domains/amsanurtravel.com/public_html`: symlink ke `laravel/public`.
+- `~/domains/amsanurtravel.com/public_html_static_backup`: situs statis lama, cadangan.
+
+Kode baru tayang lewat `deploy.sh`: cron menjalankannya tiap 5 menit, dan skrip hanya bekerja kalau `main` di GitHub punya commit baru. Skrip itu mencadangkan database ke `storage/app/backups` (30 terakhir), lalu menjalankan `composer install`, `migrate`, dan `optimize`. Jadi alurnya cukup:
 
 ```bash
-php artisan site:publish
+npm run build   # hanya kalau CSS/JS berubah; public/build ikut di-commit
+git push
 ```
 
-Perintah ini menjalankan `npm run build`, mengekspor halaman untuk `https://amsanurtravel.com` (boleh diindeks Google), lalu mengirim hasilnya ke branch `hostinger`. Branch itu hanya berisi file jadi, bukan kode Laravel. Push ke `main` tidak mengubah situs live.
+Jangan ubah isi database lokal untuk situs live, karena isi live hidup di server. `php artisan site:publish` dan branch `hostinger` tidak dipakai lagi.
 
 ## Tes
 
