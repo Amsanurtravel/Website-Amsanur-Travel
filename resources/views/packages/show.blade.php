@@ -71,9 +71,26 @@
 
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-8 lg:grid-cols-[1fr_22rem] lg:items-start">
         <div class="min-w-0 space-y-10">
-            {{-- Optional photo from the admin: a picture only, the facts are in the text around it. --}}
-            @if ($package->bannerUrl())
-                <img src="{{ $package->bannerUrl() }}" alt="{{ $package->banner_alt }}" width="{{ $package->banner_width ?? 1600 }}" height="{{ $package->banner_height ?? 900 }}" fetchpriority="high" decoding="async" class="aspect-video w-full rounded-2xl bg-cream object-cover">
+            {{-- Optional brochure or photo from the admin, shown whole in its own shape (portrait brochures capped
+                 at 75% of the screen height). A tap opens it full screen in a native dialog: Escape, the backdrop
+                 and "Tutup" close it, and "Buka ukuran asli" lets phones pinch-zoom the brochure text. --}}
+            @if ($bannerUrl = $package->bannerUrl())
+                <button type="button" data-zoom="gambar-paket" class="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-cream" aria-haspopup="dialog">
+                    <img src="{{ $bannerUrl }}" alt="{{ $package->banner_alt }}" width="{{ $package->banner_width ?? 1600 }}" height="{{ $package->banner_height ?? 900 }}" fetchpriority="high" decoding="async" class="mx-auto h-auto max-h-[75vh] w-auto max-w-full">
+                    <span class="absolute right-3 bottom-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-brand-dark/85 px-3 text-sm font-semibold text-white group-hover:bg-brand-dark">
+                        <x-site-icon name="search" class="size-4" /> Perbesar gambar
+                    </span>
+                </button>
+                <dialog id="gambar-paket" aria-label="{{ $package->banner_alt }}" class="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-slate-950/95">
+                    <div class="flex flex-col items-center gap-3 p-4">
+                        <img src="{{ $bannerUrl }}" alt="{{ $package->banner_alt }}" width="{{ $package->banner_width ?? 1600 }}" height="{{ $package->banner_height ?? 900 }}" decoding="async" class="h-auto max-h-[calc(100dvh-7rem)] w-auto max-w-[calc(100vw-2rem)] rounded-lg bg-white">
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <a href="{{ $bannerUrl }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-full bg-white/15 px-5 font-semibold text-white hover:bg-white/25">Buka ukuran asli<span class="sr-only"> (membuka tab baru)</span></a>
+                            <button type="button" data-close class="inline-flex min-h-11 items-center rounded-full bg-white px-6 font-semibold text-brand-dark">Tutup</button>
+                        </div>
+                    </div>
+                </dialog>
+                <script>(()=>{const b=document.querySelector('[data-zoom]'),d=document.getElementById(b.dataset.zoom);b.addEventListener('click',()=>d.showModal());d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})})()</script>
             @endif
 
             @if ($package->summary)
@@ -249,15 +266,14 @@
             @unless ($departed)
                 <section aria-labelledby="cara-daftar">
                     <h2 id="cara-daftar" class="font-serif text-2xl font-bold text-brand-dark">Cara mendaftar</h2>
+                    {{-- The steps come from the admin; the payment step at the end is fixed, so the official account is always one tap away. --}}
+                    @php($steps = $package->listOf('registration_steps'))
                     <ol class="mt-4 space-y-3 text-slate-700">
-                        <li class="flex gap-3"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-light text-sm font-bold text-brand-dark">1</span> <span class="pt-0.5">Hubungi kami lewat WhatsApp dan sebutkan paket ini serta tipe kamar pilihan Anda.</span></li>
-                        <li class="flex gap-3"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-light text-sm font-bold text-brand-dark">2</span> <span class="pt-0.5">Siapkan dokumen yang diminta tim kami.</span></li>
-                        <li class="flex gap-3"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-light text-sm font-bold text-brand-dark">3</span> <span class="pt-0.5">
-                            @if ($isHaji)
-                                Setoran awal dan pelunasan Bipih Khusus dibayarkan ke bank penerima setoran atas nama Menteri, dan bukti setorannya memuat nomor porsi Anda. Pembayaran lain kepada kami hanya ke rekening atas nama {{ config('site.legal_name') }}.
-                            @else
-                                Lakukan pembayaran hanya ke rekening atas nama {{ config('site.legal_name') }}, lalu simpan bukti setorannya.
-                            @endif
+                        @foreach ($steps as $step)
+                            <li class="flex gap-3"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-light text-sm font-bold text-brand-dark">{{ $loop->iteration }}</span> <span class="pt-0.5">{{ $step }}</span></li>
+                        @endforeach
+                        <li class="flex gap-3"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-light text-sm font-bold text-brand-dark">{{ count($steps) + 1 }}</span> <span class="pt-0.5">
+                            {{ $package->paymentStep() }}
                             <a href="{{ route('legal') }}#rekening" class="font-semibold text-brand underline underline-offset-2">Lihat rekening resmi</a>
                         </span></li>
                     </ol>

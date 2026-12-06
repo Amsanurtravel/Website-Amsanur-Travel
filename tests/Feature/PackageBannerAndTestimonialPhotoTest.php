@@ -56,7 +56,7 @@ class PackageBannerAndTestimonialPhotoTest extends TestCase
             ->assertSee('<meta property="og:image" content="'.$package->bannerUrl().'">', false);
     }
 
-    public function test_the_banner_is_optional_but_needs_a_caption_and_a_landscape_shape(): void
+    public function test_the_banner_is_optional_but_needs_a_caption(): void
     {
         $package = Package::factory()->create();
 
@@ -67,10 +67,28 @@ class PackageBannerAndTestimonialPhotoTest extends TestCase
             ->call('save')
             ->assertHasFormErrors(['banner_alt' => 'required']);
 
+    }
+
+    public function test_a_portrait_brochure_is_shown_whole_and_opens_full_screen(): void
+    {
+        $package = Package::factory()->create();
+
         Livewire::test(EditPackage::class, ['record' => $package->getKey()])
-            ->fillForm(['banner_path' => UploadedFile::fake()->image('tegak.jpg', 900, 1600), 'banner_alt' => 'Foto tegak'])
+            ->fillForm(['banner_path' => UploadedFile::fake()->image('brosur.jpg', 1080, 1350), 'banner_alt' => 'Brosur Umroh Ekonomis 12 hari'])
             ->call('save')
-            ->assertHasFormErrors(['banner_path']);
+            ->assertHasNoFormErrors();
+
+        $package->refresh();
+        $this->assertSame([1080, 1350], [$package->banner_width, $package->banner_height]);
+
+        $this->get(route('packages.show', $package))
+            ->assertOk()
+            ->assertSee('width="1080" height="1350"', false)
+            ->assertDontSee('aspect-video', false)
+            ->assertSee('data-zoom="gambar-paket"', false)
+            ->assertSee('<dialog id="gambar-paket"', false)
+            ->assertSee('Perbesar gambar')
+            ->assertSee('href="'.$package->bannerUrl().'" target="_blank"', false);
     }
 
     public function test_a_banner_shared_by_a_duplicated_package_survives_until_the_last_one_goes(): void

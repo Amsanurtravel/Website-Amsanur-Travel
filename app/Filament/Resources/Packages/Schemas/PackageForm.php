@@ -13,9 +13,11 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 
 class PackageForm
 {
@@ -31,7 +33,9 @@ class PackageForm
                             ->options(Package::TYPES)
                             ->default(Package::UMRAH)
                             ->selectablePlaceholder(false)
-                            ->required(),
+                            ->required()
+                            // The fixed payment step under "Cara mendaftar" differs by type.
+                            ->live(),
                         TextInput::make('name')
                             ->label('Nama paket')
                             ->required()
@@ -54,13 +58,13 @@ class PackageForm
                             ->helperText('Tampil di kartu paket dan dipakai Google.'),
                     ]),
 
-                Section::make('Banner (opsional)')
+                Section::make('Brosur atau foto (opsional)')
                     ->columnSpanFull()
-                    ->description('Satu foto mendatar di atas halaman paket. Boleh dikosongkan.')
+                    ->description('Satu gambar di atas halaman paket, misalnya brosur. Tampil utuh sesuai bentuk aslinya, dan pengunjung bisa mengetuknya untuk melihat ukuran penuh. Boleh dikosongkan.')
                     ->collapsible()
                     ->schema([
                         FileUpload::make('banner_path')
-                            ->label('Foto banner')
+                            ->label('Brosur atau foto')
                             ->image()
                             // JPEG, PNG or WebP only: an SVG could carry a script on the site's own domain.
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -68,22 +72,20 @@ class PackageForm
                             ->directory('packages')
                             ->visibility('public')
                             ->maxSize(10240)
-                            // Always 16:9, cropped in the browser; the editor lets the admin pick the part to keep.
-                            ->imageAspectRatio('16:9')
-                            ->automaticallyCropImagesToAspectRatio()
+                            // Any shape (brochures are often portrait). Shrunk in the browser to fit 1600 x 2400
+                            // without cropping, which keeps brochure text readable; the editor stays optional.
                             ->imageEditor()
-                            ->imageEditorAspectRatioOptions(['16:9'])
-                            ->automaticallyResizeImagesMode('cover')
+                            ->automaticallyResizeImagesMode('contain')
                             ->automaticallyResizeImagesToWidth('1600')
-                            ->automaticallyResizeImagesToHeight('900')
+                            ->automaticallyResizeImagesToHeight('2400')
                             ->automaticallyUpscaleImagesWhenResizing(false)
                             ->live()
-                            ->helperText('Foto kegiatan jemaah atau fasilitas (hotel, pesawat, suasana Masjidil Haram), tanpa tulisan. Harga, tanggal, dan durasi sudah tampil di halaman, jadi tidak perlu ditulis di gambar. Dipotong otomatis ke 16:9; klik ikon pensil untuk memilih bagian yang ditampilkan. JPG, PNG, atau WebP, maks. 10 MB.'),
+                            ->helperText('Brosur paket atau foto kegiatan jemaah. Gambar tidak dipotong, jadi brosur tegak pun tampil lengkap. Klik ikon pensil bila ingin memotong atau memutar. JPG, PNG, atau WebP, maks. 10 MB.'),
                         TextInput::make('banner_alt')
-                            ->label('Keterangan foto')
+                            ->label('Keterangan gambar')
                             ->maxLength(200)
                             ->required(fn (Get $get): bool => filled($get('banner_path')))
-                            ->helperText('Satu kalimat tentang isi foto, mis. "Jemaah Amsa Nur di pelataran Masjid Nabawi". Untuk pembaca layar dan Google.'),
+                            ->helperText('Satu kalimat tentang isi gambar, mis. "Brosur Umroh Ekonomis 12 hari, 9 Desember 2026". Untuk pembaca layar dan Google.'),
                     ]),
 
                 Section::make('Jadwal')
@@ -198,11 +200,24 @@ class PackageForm
                         self::listField('highlights', 'Keunggulan program'),
                         self::listField('includes', 'Sudah termasuk'),
                         self::listField('excludes', 'Tidak termasuk'),
-                        self::listField('requirements', 'Persyaratan pendaftaran'),
                         Textarea::make('notes')
                             ->label('Catatan')
                             ->rows(3)
                             ->helperText('mis. "Harga dapat berubah mengikuti kebijakan Saudi dan maskapai."'),
+                    ]),
+
+                Section::make('Pendaftaran')
+                    ->columnSpanFull()
+                    ->description('Dua bagian terakhir di halaman paket.')
+                    ->schema([
+                        self::listField('requirements', 'Persyaratan pendaftaran'),
+                        self::listField('registration_steps', 'Cara mendaftar', maxLength: 300)
+                            ->default(Package::REGISTRATION_STEPS)
+                            ->helperText('Langkah mendaftar paket ini, berurutan dari atas. Bisa diubah, ditambah, dihapus, atau diurutkan ulang.'),
+                        Callout::make('Langkah terakhir tampil otomatis')
+                            ->description(fn (Get $get): string => 'Langkah pembayaran ini selalu tampil sesudah langkah di atas dan tidak bisa diubah, supaya jemaah hanya membayar ke rekening resmi: "'.Package::paymentStepFor($get('type')).' Lihat rekening resmi"')
+                            ->icon(Heroicon::OutlinedLockClosed)
+                            ->color('gray'),
                     ]),
 
                 Section::make('Jadwal perjalanan')
@@ -304,7 +319,7 @@ class PackageForm
     /**
      * A list of short lines, stored as a flat JSON array of strings.
      */
-    private static function listField(string $name, string $label): Repeater
+    private static function listField(string $name, string $label, int $maxLength = 200): Repeater
     {
         return Repeater::make($name)
             ->label($label)
@@ -312,7 +327,7 @@ class PackageForm
                 TextInput::make('item')
                     ->label($label)
                     ->required()
-                    ->maxLength(200),
+                    ->maxLength($maxLength),
             )
             ->defaultItems(0)
             ->reorderable()

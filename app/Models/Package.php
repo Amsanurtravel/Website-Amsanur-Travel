@@ -46,6 +46,7 @@ use Illuminate\Support\Str;
     'includes',
     'excludes',
     'requirements',
+    'registration_steps',
     'itinerary',
     'notes',
     'mentor_id',
@@ -88,6 +89,15 @@ class Package extends Model
         'double' => ['Double', 'Sekamar berdua'],
     ];
 
+    /**
+     * The usual steps under "Cara mendaftar", filled in for every new package.
+     * The payment step after them is fixed (see paymentStepFor()).
+     */
+    public const REGISTRATION_STEPS = [
+        'Hubungi kami lewat WhatsApp dan sebutkan paket ini serta tipe kamar pilihan Anda.',
+        'Siapkan dokumen yang diminta tim kami.',
+    ];
+
     public const CURRENCIES = [
         'IDR' => 'Rupiah (Rp)',
         'USD' => 'Dolar AS (USD)',
@@ -114,6 +124,7 @@ class Package extends Model
             'includes' => 'array',
             'excludes' => 'array',
             'requirements' => 'array',
+            'registration_steps' => 'array',
             'itinerary' => 'array',
             'seats_left' => 'integer',
             'published_at' => 'datetime',
@@ -151,6 +162,9 @@ class Package extends Model
      */
     protected static function booted(): void
     {
+        // Packages made outside the admin form (seeder, factories) get the usual steps too.
+        static::creating(fn (Package $package) => $package->registration_steps ??= self::REGISTRATION_STEPS);
+
         static::saving(function (Package $package) {
             $neverPublished = $package->exists
                 && $package->getOriginal('published_at') === null
@@ -396,6 +410,25 @@ class Package extends Model
             ->filter(fn ($item) => filled($item))
             ->values()
             ->all();
+    }
+
+    /**
+     * The last step under "Cara mendaftar". It is not editable in the admin:
+     * whatever the steps before it say, pilgrims are always told where money
+     * may go. Haji khusus deposits go to the bank in the Minister's name.
+     */
+    public static function paymentStepFor(?string $type): string
+    {
+        $company = config('site.legal_name');
+
+        return $type === self::HAJI_KHUSUS
+            ? "Setoran awal dan pelunasan Bipih Khusus dibayarkan ke bank penerima setoran atas nama Menteri, dan bukti setorannya memuat nomor porsi Anda. Pembayaran lain kepada kami hanya ke rekening atas nama {$company}."
+            : "Lakukan pembayaran hanya ke rekening atas nama {$company}, lalu simpan bukti setorannya.";
+    }
+
+    public function paymentStep(): string
+    {
+        return self::paymentStepFor($this->type);
     }
 
     public function metaTitle(): string

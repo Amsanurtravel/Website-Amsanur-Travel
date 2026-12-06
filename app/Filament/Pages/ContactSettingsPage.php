@@ -31,9 +31,9 @@ class ContactSettingsPage extends Page
 
     protected static ?string $navigationLabel = 'Kontak';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Pengaturan';
+    protected static string|UnitEnum|null $navigationGroup = 'Profil';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 4;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhone;
 

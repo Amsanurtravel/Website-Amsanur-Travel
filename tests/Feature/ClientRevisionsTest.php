@@ -135,7 +135,9 @@ class ClientRevisionsTest extends TestCase
 
         $this->get('/admin')
             ->assertOk()
-            ->assertSeeInOrder(['Paket', 'Beranda', 'Bagian atas', 'Pengumuman singkat', 'Konten', 'Artikel', 'Pengaturan', 'Kontak']);
+            ->assertSeeInOrder(['Paket', 'Beranda', 'Bagian atas', 'Pengumuman singkat', 'Konten', 'Artikel', 'Profil', 'Pembimbing', 'Testimoni', 'Perwakilan daerah', 'Kontak'])
+            ->assertDontSee('>Pengaturan<', false)
+            ->assertSee('Dasbor Admin');
 
         $this->get('/admin/pengumuman')
             ->assertOk()

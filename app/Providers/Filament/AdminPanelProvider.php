@@ -16,6 +16,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Illuminate\View\View;
 
@@ -32,13 +33,20 @@ class AdminPanelProvider extends PanelProvider
             ->unsavedChangesAlerts()
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('components.favicons'))
             ->brandName('Amsa Nur')
-            ->brandLogo(fn (): string => asset('images/amsa-nur-mark.png'))
+            // The mark plus "Dasbor Admin", so staff can tell the panel from the public site at a glance.
+            // Inline styles: the panel's stylesheet does not include the site's Tailwind classes.
+            ->brandLogo(fn (): HtmlString => new HtmlString(
+                '<span style="display:flex;align-items:center;gap:0.625rem;height:100%">'
+                .'<img src="'.e(asset('images/amsa-nur-mark.png')).'" alt="Amsa Nur" style="height:100%;width:auto">'
+                .'<span style="font-size:1.125rem;font-weight:700;white-space:nowrap">Dasbor Admin</span>'
+                .'</span>'
+            ))
             ->brandLogoHeight('2.5rem')
             ->colors([
                 // The blue of the Amsa Nur logo.
                 'primary' => Color::hex('#1d4898'),
             ])
-            ->navigationGroups(['Paket', 'Beranda', 'Konten', 'Profil', 'Pengaturan'])
+            ->navigationGroups(['Paket', 'Beranda', 'Konten', 'Profil'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
