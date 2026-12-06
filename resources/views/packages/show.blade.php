@@ -263,22 +263,25 @@
                 </section>
             @endif
 
-            @unless ($departed)
+            {{-- The steps come from the admin; umroh adds a fixed payment step, so the official account is always one tap away. --}}
+            @php($steps = $package->listOf('registration_steps'))
+            @php($paymentStep = $package->paymentStep())
+            @if (! $departed && ($steps || $paymentStep))
                 <section aria-labelledby="cara-daftar">
                     <h2 id="cara-daftar" class="font-serif text-2xl font-bold text-brand-dark">Cara mendaftar</h2>
-                    {{-- The steps come from the admin; the payment step at the end is fixed, so the official account is always one tap away. --}}
-                    @php($steps = $package->listOf('registration_steps'))
                     <ol class="mt-4 space-y-3 text-slate-700">
                         @foreach ($steps as $step)
                             <li class="flex gap-3"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-light text-sm font-bold text-brand-dark">{{ $loop->iteration }}</span> <span class="pt-0.5">{{ $step }}</span></li>
                         @endforeach
-                        <li class="flex gap-3"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-light text-sm font-bold text-brand-dark">{{ count($steps) + 1 }}</span> <span class="pt-0.5">
-                            {{ $package->paymentStep() }}
-                            <a href="{{ route('legal') }}#rekening" class="font-semibold text-brand underline underline-offset-2">Lihat rekening resmi</a>
-                        </span></li>
+                        @if ($paymentStep)
+                            <li class="flex gap-3"><span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-gold-light text-sm font-bold text-brand-dark">{{ count($steps) + 1 }}</span> <span class="pt-0.5">
+                                {{ $paymentStep }}
+                                <a href="{{ route('legal') }}#rekening" class="font-semibold text-brand underline underline-offset-2">Lihat rekening resmi</a>
+                            </span></li>
+                        @endif
                     </ol>
                 </section>
-            @endunless
+            @endif
         </div>
 
         {{-- Price box: sticky on desktop; on phones a bar at the bottom does the same job. --}}

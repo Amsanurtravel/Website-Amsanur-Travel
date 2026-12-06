@@ -69,13 +69,26 @@ class RegistrationStepsTest extends TestCase
             ], false)
             ->assertDontSee('Hubungi kami lewat WhatsApp dan sebutkan paket ini');
 
-        // With every step removed, the payment step is still there, as step 1.
-        $haji = Package::factory()->hajiKhusus()->create(['registration_steps' => []]);
+        // Umroh with every step removed: the payment step is still there, as step 1.
+        $empty = Package::factory()->create(['registration_steps' => []]);
+
+        $this->get(route('packages.show', $empty))
+            ->assertOk()
+            ->assertSeeInOrder(['Cara mendaftar', '>1</span>', 'Lakukan pembayaran hanya ke rekening', 'Lihat rekening resmi'], false)
+            ->assertDontSee('>2</span> <span class="pt-0.5">', false);
+
+        // Haji khusus has no fixed step (the client found it confusing), so no steps means no section.
+        $haji = Package::factory()->hajiKhusus()->create(['registration_steps' => ['Konsultasi di kantor kami.']]);
 
         $this->get(route('packages.show', $haji))
             ->assertOk()
-            ->assertSeeInOrder(['Cara mendaftar', '>1</span>', 'bank penerima setoran atas nama Menteri', 'Lihat rekening resmi'], false)
+            ->assertSee('>1</span> <span class="pt-0.5">Konsultasi di kantor kami.', false)
+            ->assertDontSee('bank penerima setoran atas nama Menteri, dan bukti setorannya')
             ->assertDontSee('>2</span> <span class="pt-0.5">', false);
+
+        $haji->update(['registration_steps' => []]);
+
+        $this->get(route('packages.show', $haji))->assertOk()->assertDontSee('id="cara-daftar"', false);
     }
 
     public function test_a_new_package_starts_with_the_usual_steps_and_staff_can_change_them(): void
@@ -88,7 +101,7 @@ class RegistrationStepsTest extends TestCase
             ->assertSee('Langkah terakhir tampil otomatis')
             ->assertSee('Lakukan pembayaran hanya ke rekening atas nama PT Amsa Nur Indah Mandiri')
             ->fillForm(['type' => Package::HAJI_KHUSUS])
-            ->assertSee('bank penerima setoran atas nama Menteri')
+            ->assertDontSee('Langkah terakhir tampil otomatis')
             ->fillForm([
                 'name' => 'Haji Khusus Plus',
                 'currency' => 'USD',

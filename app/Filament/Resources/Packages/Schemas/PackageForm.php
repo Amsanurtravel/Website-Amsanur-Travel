@@ -213,11 +213,12 @@ class PackageForm
                         self::listField('requirements', 'Persyaratan pendaftaran'),
                         self::listField('registration_steps', 'Cara mendaftar', maxLength: 300)
                             ->default(Package::REGISTRATION_STEPS)
-                            ->helperText('Langkah mendaftar paket ini, berurutan dari atas. Bisa diubah, ditambah, dihapus, atau diurutkan ulang.'),
+                            ->helperText('Langkah mendaftar paket ini, berurutan dari atas. Bisa diubah, ditambah, dihapus, atau diurutkan ulang. Di paket haji khusus, bagian Cara mendaftar tidak tampil bila semua langkah dihapus.'),
                         Callout::make('Langkah terakhir tampil otomatis')
                             ->description(fn (Get $get): string => 'Langkah pembayaran ini selalu tampil sesudah langkah di atas dan tidak bisa diubah, supaya jemaah hanya membayar ke rekening resmi: "'.Package::paymentStepFor($get('type')).' Lihat rekening resmi"')
                             ->icon(Heroicon::OutlinedLockClosed)
-                            ->color('gray'),
+                            ->color('gray')
+                            ->visible(fn (Get $get): bool => Package::paymentStepFor($get('type')) !== null),
                     ]),
 
                 Section::make('Jadwal perjalanan')

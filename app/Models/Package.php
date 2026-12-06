@@ -91,7 +91,7 @@ class Package extends Model
 
     /**
      * The usual steps under "Cara mendaftar", filled in for every new package.
-     * The payment step after them is fixed (see paymentStepFor()).
+     * Umroh packages get a fixed payment step after them (see paymentStepFor()).
      */
     public const REGISTRATION_STEPS = [
         'Hubungi kami lewat WhatsApp dan sebutkan paket ini serta tipe kamar pilihan Anda.',
@@ -413,20 +413,19 @@ class Package extends Model
     }
 
     /**
-     * The last step under "Cara mendaftar". It is not editable in the admin:
-     * whatever the steps before it say, pilgrims are always told where money
-     * may go. Haji khusus deposits go to the bank in the Minister's name.
+     * The last step under "Cara mendaftar" for umroh, not editable in the
+     * admin, so pilgrims are always told where money may go. Haji khusus has
+     * none: the client found the Bipih Khusus deposit sentence confusing
+     * (6 Dec 2026). The haji page and Legalitas still explain the deposit.
      */
-    public static function paymentStepFor(?string $type): string
+    public static function paymentStepFor(?string $type): ?string
     {
-        $company = config('site.legal_name');
-
         return $type === self::HAJI_KHUSUS
-            ? "Setoran awal dan pelunasan Bipih Khusus dibayarkan ke bank penerima setoran atas nama Menteri, dan bukti setorannya memuat nomor porsi Anda. Pembayaran lain kepada kami hanya ke rekening atas nama {$company}."
-            : "Lakukan pembayaran hanya ke rekening atas nama {$company}, lalu simpan bukti setorannya.";
+            ? null
+            : 'Lakukan pembayaran hanya ke rekening atas nama '.config('site.legal_name').', lalu simpan bukti setorannya.';
     }
 
-    public function paymentStep(): string
+    public function paymentStep(): ?string
     {
         return self::paymentStepFor($this->type);
     }
