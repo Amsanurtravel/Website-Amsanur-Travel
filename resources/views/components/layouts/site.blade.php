@@ -225,8 +225,15 @@
             </div>
 
             <div class="border-t border-white/10">
-                <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-slate-400 sm:flex-row sm:justify-between">
-                    <p>&copy; {{ now()->year }} {{ config('site.legal_name') }}</p>
+                <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-slate-400 sm:flex-row sm:justify-between sm:gap-6 sm:pr-28">
+                    {{-- "Admin" is for the client's staff: same muted grey as this line, so pilgrims barely notice it. It sits on
+                         the left, away from the floating WhatsApp and back-to-top buttons. Static copies (site:export) have no admin. --}}
+                    <p class="flex flex-wrap items-baseline gap-x-4">
+                        <span>&copy; {{ now()->year }} {{ config('site.legal_name') }}</span>
+                        @unless (config('site.static_export'))
+                            <a href="{{ url('/admin/login') }}" rel="nofollow" class="-my-3 inline-flex min-h-11 items-center hover:text-white hover:underline">Admin</a>
+                        @endunless
+                    </p>
                     <p>Pembayaran kepada kami hanya ke rekening atas nama {{ config('site.legal_name') }}. Setoran BIPIH haji khusus ke rekening atas nama Menteri.</p>
                     <p><a href="{{ route('privacy') }}" class="-my-3 inline-flex min-h-11 items-center underline underline-offset-2 hover:text-white">Kebijakan privasi</a></p>
                 </div>

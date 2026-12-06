@@ -125,7 +125,7 @@ class ExportStaticSite extends Command
 
         // Uploads (the mentor photo, article covers) get their address from the disk, not the request.
         // Only Vercel serves the Web Analytics script, so other hosts do not load it.
-        config(['app.url' => $root, 'app.debug' => false, 'filesystems.disks.public.url' => $root.'/storage', 'site.vercel_analytics' => $host === 'vercel']);
+        config(['app.url' => $root, 'app.debug' => false, 'filesystems.disks.public.url' => $root.'/storage', 'site.vercel_analytics' => $host === 'vercel', 'site.static_export' => true]);
         Storage::forgetDisk('public');
         URL::forceRootUrl($root);
         URL::forceScheme($scheme);

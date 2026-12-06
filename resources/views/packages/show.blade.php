@@ -282,6 +282,14 @@
                     </ol>
                 </section>
             @endif
+
+            {{-- Wording chosen by the client (6 Dec 2026). Shown even when a haji package has no steps above. --}}
+            @unless ($departed)
+                <section aria-labelledby="pembatalan">
+                    <h2 id="pembatalan" class="font-serif text-2xl font-bold text-brand-dark">Pembatalan</h2>
+                    <p class="mt-3 text-slate-700">Prosedur pembatalan mengikuti regulasi Kementerian Haji dan Umrah RI (Kemenhaj).</p>
+                </section>
+            @endunless
         </div>
 
         {{-- Price box: sticky on desktop; on phones a bar at the bottom does the same job. --}}

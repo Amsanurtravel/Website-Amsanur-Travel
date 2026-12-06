@@ -52,7 +52,6 @@
                     'Administrasi pendaftaran yang cepat dan mudah',
                     'Bimbingan manasik haji dan umroh di tanah air',
                     'Bimbingan penuh selama ibadah di Tanah Suci',
-                    'Pembinaan pascahaji di tanah air',
                     'Layanan kesehatan bagi jemaah yang membutuhkan',
                     'Transportasi ber-AC selama di Tanah Suci',
                     'Tenda ber-AC selama di Arafah dan Mina (haji)',

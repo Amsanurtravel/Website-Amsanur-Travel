@@ -152,6 +152,33 @@ class ClientRevisionsTest extends TestCase
             ->assertSee("if(!v)b.classList.remove('is-pressed')", false);
     }
 
+    public function test_every_package_says_cancellations_follow_kemenhaj_rules(): void
+    {
+        $umrah = Package::factory()->create();
+        $haji = Package::factory()->hajiKhusus()->create(['registration_steps' => []]);
+
+        $this->get(route('packages.show', $umrah))
+            ->assertOk()
+            ->assertSeeInOrder(['Cara mendaftar', 'Pembatalan', 'Prosedur pembatalan mengikuti regulasi Kementerian Haji dan Umrah RI (Kemenhaj).']);
+
+        $this->get(route('packages.show', $haji))
+            ->assertOk()
+            ->assertSee('Prosedur pembatalan mengikuti regulasi');
+
+        $this->get(route('packages.show', Package::factory()->departed()->create()))
+            ->assertOk()
+            ->assertDontSee('Prosedur pembatalan');
+    }
+
+    public function test_the_footer_has_a_quiet_link_to_the_admin_login(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('href="'.url('/admin/login').'" rel="nofollow"', false);
+
+        $this->get('/admin/login')->assertOk();
+    }
+
     public function test_the_licence_page_has_no_scam_warning_box(): void
     {
         $this->get(route('legal'))->assertOk()->assertDontSee('Waspada penipuan');
