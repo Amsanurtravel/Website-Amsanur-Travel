@@ -26,6 +26,11 @@
         \App\Models\Article::published()->exists() ? ['Artikel', route('articles.index'), 'articles.*'] : null,
         ['Tentang Kami', route('about'), 'about'],
     ]));
+
+    // Footer: office hours on one line (the full table is on the home, about and legal pages).
+    $hours = collect(config('site.office.hours'))->whereNotNull('opens')
+        ->map(fn (array $row): string => $row['days'].' '.str_replace(':', '.', $row['opens']).'–'.str_replace(':', '.', $row['closes']))
+        ->implode(', ');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -160,82 +165,73 @@
         </main>
 
         {{-- Room at the bottom for the fixed WhatsApp button, or for the package price bar (two rows on a 320px screen or with enlarged text). --}}
-        <footer class="bg-pattern text-slate-200 {{ $floatingWhatsapp ? 'pb-24 lg:pb-0' : 'pb-36 lg:pb-0' }}">
-            <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.6fr_auto] [&>*]:min-w-0">
+        {{-- Kept short on purpose (client asked, 7 Dec 2026): the header already has the menu, so the footer only carries who we are,
+             how to reach us and the permits. Office hours fit on one line; the full table is on the home, about and legal pages. --}}
+        <footer class="bg-pattern text-sm text-slate-300 {{ $floatingWhatsapp ? 'pb-24 lg:pb-0' : 'pb-36 lg:pb-0' }}">
+            <div class="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:py-8 lg:grid-cols-[auto_1fr] lg:gap-16 [&>*]:min-w-0">
                 <div>
-                    <a href="{{ route('home') }}" class="inline-block rounded-xl bg-white p-2" aria-label="{{ config('site.brand') }}, ke beranda">
-                        <img src="{{ asset('images/amsa-nur-logo.png') }}" alt="{{ config('site.brand') }}" width="452" height="147" loading="lazy" class="h-auto w-44">
-                    </a>
-                    <p class="mt-4 text-sm font-semibold text-white">{{ config('site.legal_name') }}</p>
-                    <p class="mt-4 text-sm leading-relaxed text-slate-300 italic">&ldquo;{{ config('site.tagline') }}&rdquo;</p>
-                </div>
-
-                <div>
-                    <p class="text-sm font-semibold tracking-wide text-gold-light uppercase">Izin resmi</p>
-                    <ul class="mt-3 space-y-2 text-sm">
+                    <div class="flex items-center justify-between gap-4">
+                        <a href="{{ route('home') }}" class="inline-block rounded-lg bg-white p-1.5" aria-label="{{ config('site.brand') }}, ke beranda">
+                            <img src="{{ asset('images/amsa-nur-logo.png') }}" alt="{{ config('site.brand') }}" width="452" height="147" loading="lazy" class="h-auto w-28 lg:w-32">
+                        </a>
+                        {{-- Icon-only here to save room; the labelled pills stay on the about page. --}}
+                        @if ($socials = config('site.socials'))
+                            <ul class="flex gap-2" aria-label="Media sosial">
+                                @foreach ($socials as $network => $url)
+                                    <li>
+                                        <a href="{{ $url }}" class="inline-flex size-11 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10" rel="noopener" target="_blank">
+                                            <x-site-icon :name="Str::lower($network)" class="size-5" /><span class="sr-only">{{ $network }} (membuka tab baru)</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+                    <p class="mt-3 font-semibold text-white">{{ config('site.legal_name') }}</p>
+                    <p class="mt-1">
+                        Izin resmi
                         @foreach (config('site.permits') as $permit)
-                            <li><span class="font-semibold text-white">{{ $permit['code'] }}</span> Nomor {{ $permit['number'] }}</li>
+                            <span class="font-semibold text-white">{{ $permit['short'] }}</span>@unless ($loop->last) &middot; @endunless
                         @endforeach
-                    </ul>
-                    <a href="{{ route('legal') }}#cara-cek-izin" class="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-gold-light underline underline-offset-2">Cara cek keaslian izin <x-site-icon name="arrow-right" class="size-4" /></a>
+                    </p>
+                    <a href="{{ route('legal') }}#cara-cek-izin" class="-my-2 inline-flex min-h-11 items-center gap-1 font-semibold text-gold-light underline underline-offset-2">Cara cek keaslian izin <x-site-icon name="arrow-right" class="size-4" /></a>
                 </div>
 
                 <div>
-                    <p class="text-sm font-semibold tracking-wide text-gold-light uppercase">Hubungi kami</p>
-                    <ul class="mt-3 space-y-1 text-sm">
+                    <ul class="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-6">
                         <li>
-                            <x-whatsapp-link class="inline-flex min-h-11 items-center gap-3 hover:text-white lg:min-h-9">
+                            <x-whatsapp-link class="inline-flex min-h-11 items-center gap-2 text-white hover:underline lg:min-h-9">
                                 <x-site-icon name="whatsapp" class="size-4 text-gold-light" /> WhatsApp {{ config('site.phone') }}
                             </x-whatsapp-link>
                         </li>
                         @if (config('site.office.phone'))
-                            <li><a href="tel:{{ preg_replace('/[^\d+]/', '', config('site.office.phone')) }}" class="inline-flex min-h-11 items-center gap-3 hover:text-white lg:min-h-9"><x-site-icon name="phone" class="size-4 text-gold-light" /> Kantor {{ config('site.office.phone') }}</a></li>
+                            <li><a href="tel:{{ preg_replace('/[^\d+]/', '', config('site.office.phone')) }}" class="inline-flex min-h-11 items-center gap-2 text-white hover:underline lg:min-h-9"><x-site-icon name="phone" class="size-4 text-gold-light" /> Kantor {{ config('site.office.phone') }}</a></li>
                         @endif
                         @if (config('site.email'))
-                            <li><a href="mailto:{{ config('site.email') }}" class="inline-flex min-h-11 items-center gap-3 [overflow-wrap:anywhere] hover:text-white lg:min-h-9"><x-site-icon name="envelope" class="size-4 text-gold-light" /> {{ config('site.email') }}</a></li>
-                        @endif
-                        @if (config('site.office.address'))
-                            <li class="flex gap-3 pt-3"><x-site-icon name="map-pin" class="mt-0.5 size-4 shrink-0 text-gold-light" /> <span class="leading-relaxed"><span class="font-semibold text-white">{{ config('site.office.name') }}</span><br>{{ config('site.office.address') }}</span></li>
-                        @endif
-                        @if (config('site.office.hours'))
-                            <li class="flex gap-3 pt-3">
-                                <x-site-icon name="clock" class="mt-0.5 size-4 shrink-0 text-gold-light" />
-                                <div class="min-w-0 flex-1">
-                                    <p class="font-semibold text-white">Jam buka kantor</p>
-                                    <x-office-hours class="mt-1 text-slate-300" />
-                                </div>
-                            </li>
+                            <li><a href="mailto:{{ config('site.email') }}" class="inline-flex min-h-11 items-center gap-2 text-white [overflow-wrap:anywhere] hover:underline lg:min-h-9"><x-site-icon name="envelope" class="size-4 text-gold-light" /> {{ config('site.email') }}</a></li>
                         @endif
                     </ul>
-                    <x-social-links class="mt-5" />
-                </div>
-
-                <div>
-                    <p class="text-sm font-semibold tracking-wide text-gold-light uppercase">Menu</p>
-                    <ul class="mt-2 text-sm">
-                        <li><a href="{{ route('home') }}" class="inline-flex min-h-11 items-center hover:text-white lg:min-h-9">Beranda</a></li>
-                        @foreach ($nav as [$label, $url])
-                            <li><a href="{{ $url }}" class="inline-flex min-h-11 items-center hover:text-white lg:min-h-9">{{ $label }}</a></li>
-                        @endforeach
-                        @if (\App\Models\GalleryPhoto::where('is_published', true)->exists())
-                            <li><a href="{{ route('gallery') }}" class="inline-flex min-h-11 items-center hover:text-white lg:min-h-9">Galeri</a></li>
-                        @endif
-                    </ul>
+                    @if (config('site.office.address'))
+                        <p class="mt-2 flex gap-2 leading-relaxed"><x-site-icon name="map-pin" class="mt-0.5 size-4 shrink-0 text-gold-light" /> <span>{{ config('site.office.address') }}</span></p>
+                    @endif
+                    @if ($hours)
+                        <p class="mt-2 flex gap-2 leading-relaxed"><x-site-icon name="clock" class="mt-0.5 size-4 shrink-0 text-gold-light" /> <span><span class="font-semibold text-white">Jam buka kantor:</span> {{ $hours }} WIB</span></p>
+                    @endif
                 </div>
             </div>
 
             <div class="border-t border-white/10">
-                <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-slate-400 sm:flex-row sm:justify-between sm:gap-6 sm:pr-28">
-                    {{-- "Admin" is for the client's staff: same muted grey as this line, so pilgrims barely notice it. It sits on
-                         the left, away from the floating WhatsApp and back-to-top buttons. Static copies (site:export) have no admin. --}}
-                    <p class="flex flex-wrap items-baseline gap-x-4">
+                {{-- "Admin" is for the client's staff: same muted grey as this line, so pilgrims barely notice it. It sits on
+                     the left, away from the floating WhatsApp and back-to-top buttons. Static copies (site:export) have no admin. --}}
+                <div class="mx-auto max-w-6xl space-y-1 py-4 pr-20 pl-4 text-xs leading-relaxed text-slate-400 sm:pr-28">
+                    <p>Pembayaran kepada kami hanya ke rekening atas nama {{ config('site.legal_name') }}. Setoran BIPIH haji khusus ke rekening atas nama Menteri.</p>
+                    <p class="flex flex-wrap items-center gap-x-4">
                         <span>&copy; {{ now()->year }} {{ config('site.legal_name') }}</span>
+                        <a href="{{ route('privacy') }}" class="-my-3 inline-flex min-h-11 items-center underline underline-offset-2 hover:text-white">Kebijakan privasi</a>
                         @unless (config('site.static_export'))
                             <a href="{{ url('/admin/login') }}" rel="nofollow" class="-my-3 inline-flex min-h-11 items-center hover:text-white hover:underline">Admin</a>
                         @endunless
                     </p>
-                    <p>Pembayaran kepada kami hanya ke rekening atas nama {{ config('site.legal_name') }}. Setoran BIPIH haji khusus ke rekening atas nama Menteri.</p>
-                    <p><a href="{{ route('privacy') }}" class="-my-3 inline-flex min-h-11 items-center underline underline-offset-2 hover:text-white">Kebijakan privasi</a></p>
                 </div>
             </div>
         </footer>
